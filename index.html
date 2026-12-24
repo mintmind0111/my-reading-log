@@ -238,9 +238,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tb-bar.cont-right{border-top-right-radius:0;border-bottom-right-radius:0}
 
 .year-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin-bottom:10px;padding:6px 0;border-bottom:1px solid var(--line)}
-.month-card{padding:4px 0;text-align:center;min-width:0}
+.month-card{padding:4px 0;text-align:center;min-width:0;border:none;background:transparent;border-radius:6px;cursor:pointer;color:var(--ink)}
+.month-card:active{background:#f5f6f8}
+.month-card.has-books:hover{background:var(--accent-soft)}
 .month-card strong{display:block;font-size:12px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .month-card small{display:block;font-size:10px;color:var(--muted);font-weight:650}
+.stat-detail-btn{border:none;background:transparent;padding:0 0 0 6px;color:#24529c;font-size:11.5px;font-weight:650;cursor:pointer;white-space:nowrap}
+.done-popup-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.done-popup-item{padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.done-popup-item:hover{background:#fafbfc}
+.done-popup-title{font-size:13px;font-weight:750;color:var(--ink);line-height:1.3}
+.done-popup-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.done-popup-date{font-size:11px;color:#4a4d54;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
 
 .stat-select{
   height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;
@@ -887,6 +896,7 @@ const accCollapsed = { all: false, reading: false, wishlist: false, done: false,
 let selectedPaletteIndex = 0;
 let goalSettingsYear = String(new Date().getFullYear());
 let authorRankExpanded = false;
+let publisherRankExpanded = false;
 let homeOrderMode = false;
 
 let toastTimer;
@@ -1660,6 +1670,60 @@ function getRankedAuthors(books) {
   return grouped;
 }
 
+function getRankedPublishers(books) {
+  const counts = new Map();
+  books.forEach(b => {
+    const name = String(b.publisher || '').trim();
+    if (!name) return;
+    counts.set(name, (counts.get(name) || 0) + 1);
+  });
+  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const grouped = [];
+  let currentRank = 0;
+  let prevCount = null;
+  entries.forEach(([name, cnt], idx) => {
+    if (cnt !== prevCount) {
+      currentRank = idx + 1;
+      prevCount = cnt;
+      grouped.push({ rank: currentRank, names: [name], cnt });
+    } else {
+      grouped[grouped.length - 1].names.push(name);
+    }
+  });
+  return grouped;
+}
+
+function openDoneListModal(title, books) {
+  const sorted = [...books].sort((a, b) => getDateSortKey(b.endDate).localeCompare(getDateSortKey(a.endDate)));
+  const listHtml = sorted.length
+    ? `<ul class="done-popup-list">${sorted.map(b => `
+        <li class="done-popup-item" data-open-detail="${esc(b.id)}">
+          <div style="min-width:0">
+            <div class="done-popup-title">${esc(b.title)}</div>
+            <div class="done-popup-sub">${esc(b.author || '저자 미상')}${b.publisher ? ` · ${esc(b.publisher)}` : ''}</div>
+          </div>
+          <span class="done-popup-date">${esc(fmtPartialDotDate(b.endDate, '-'))}</span>
+        </li>
+      `).join('')}</ul>`
+    : `<div class="empty-msg" style="border-bottom:none">완독한 책이 없어요.</div>`;
+
+  openModal(`
+    <div class="modal-head">
+      <strong class="modal-title">${esc(title)} (${sorted.length}권)</strong>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="닫기">${CLOSE_SVG}</button>
+    </div>
+    ${listHtml}
+  `);
+
+  document.querySelectorAll('#modalCard [data-open-detail]').forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.openDetail;
+      closeModal();
+      openBookDetailModal(id);
+    };
+  });
+}
+
 async function searchYes24Books(query, { page = 1, pageSize = 20 } = {}) {
   const trimmed = (query || '').trim();
   if (!trimmed) return [];
@@ -1990,15 +2054,21 @@ function renderStats() {
   const pct = Math.min(100, Math.round((yRaw.length / Math.max(1, goal)) * 100));
 
   const monthCards = Array.from({ length: 12 }, (_, idx) => {
-    const mp = `${statsYear}-${String(idx + 1).padStart(2, '0')}`;
+    const monthNum = idx + 1;
+    const mp = `${statsYear}-${String(monthNum).padStart(2, '0')}`;
     const cnt = yRaw.filter(b => normalizePartialDate(b.endDate).startsWith(mp)).length;
-    return `<div class="month-card"><small>${idx + 1}월</small><strong>${cnt}</strong></div>`;
+    return `<button type="button" class="month-card ${cnt > 0 ? 'has-books' : ''}" data-month="${monthNum}" aria-label="${statsYear}년 ${monthNum}월 완독 ${cnt}권"><small>${monthNum}월</small><strong>${cnt}</strong></button>`;
   }).join('');
 
   const rankedAuthors = getRankedAuthors(allDone);
   const top5Authors = rankedAuthors.filter(a => a.rank <= 5);
   const visibleAuthors = authorRankExpanded ? rankedAuthors : top5Authors;
   const hasMoreAuthors = rankedAuthors.length > top5Authors.length;
+
+  const rankedPublishers = getRankedPublishers(allDone);
+  const top5Publishers = rankedPublishers.filter(p => p.rank <= 5);
+  const visiblePublishers = publisherRankExpanded ? rankedPublishers : top5Publishers;
+  const hasMorePublishers = rankedPublishers.length > top5Publishers.length;
 
   const formatAuthorNames = names => names.map((n, i) => {
     const suffix = i < names.length - 1 ? ',' : '';
@@ -2032,7 +2102,7 @@ function renderStats() {
       <hr class="stat-divider">
       <div class="stat-metric-row">
         <span class="stat-label">완독</span>
-        <span class="stat-val"><span class="stat-num">${yRaw.length}</span><span class="stat-label">권</span></span>
+        <span class="stat-val"><span class="stat-num">${yRaw.length}</span><span class="stat-label">권</span><button type="button" class="stat-detail-btn" id="yearDoneDetailBtn">자세히</button></span>
       </div>
 
       <hr class="stat-divider">
@@ -2055,6 +2125,16 @@ function renderStats() {
         ? `<ul class="author-rank-list">${visibleAuthors.map(a => `<li><span class="rank-no">${a.rank}</span><span class="author-rank-names">${formatAuthorNames(a.names)}</span><span class="rank-cnt">${a.cnt}권</span></li>`).join('')}</ul>`
         : `<div style="font-size:11.5px;color:var(--muted)">집계할 작가 기록이 없어요.</div>`}
     </div>
+
+    <div class="author-rank-card">
+      <div class="author-rank-head">
+        <span class="author-rank-title">출판사 랭킹</span>
+        ${hasMorePublishers ? `<button type="button" class="author-more-btn" id="togglePublisherRankBtn">${publisherRankExpanded ? '접기' : '더 보기'}</button>` : ''}
+      </div>
+      ${visiblePublishers.length
+        ? `<ul class="author-rank-list">${visiblePublishers.map(p => `<li><span class="rank-no">${p.rank}</span><span class="author-rank-names">${formatAuthorNames(p.names)}</span><span class="rank-cnt">${p.cnt}권</span></li>`).join('')}</ul>`
+        : `<div style="font-size:11.5px;color:var(--muted)">집계할 출판사 기록이 없어요.</div>`}
+    </div>
   `;
 
   document.getElementById('statYearPrev').onclick = () => { statsYear -= 1; renderStats(); };
@@ -2064,6 +2144,22 @@ function renderStats() {
   if (moreBtn) {
     moreBtn.onclick = () => { authorRankExpanded = !authorRankExpanded; renderStats(); };
   }
+  const pubMoreBtn = document.getElementById('togglePublisherRankBtn');
+  if (pubMoreBtn) {
+    pubMoreBtn.onclick = () => { publisherRankExpanded = !publisherRankExpanded; renderStats(); };
+  }
+  const yearDetailBtn = document.getElementById('yearDoneDetailBtn');
+  if (yearDetailBtn) {
+    yearDetailBtn.onclick = () => openDoneListModal(`${statsYear}년 완독`, yRaw);
+  }
+  wrap.querySelectorAll('.month-card[data-month]').forEach(btn => {
+    btn.onclick = () => {
+      const mNum = Number(btn.dataset.month);
+      const mp = `${statsYear}-${String(mNum).padStart(2, '0')}`;
+      const mBooks = yRaw.filter(b => normalizePartialDate(b.endDate).startsWith(mp));
+      openDoneListModal(`${statsYear}년 ${mNum}월 완독`, mBooks);
+    };
+  });
 }
 
 function downloadFile(filename, content, mime) {
