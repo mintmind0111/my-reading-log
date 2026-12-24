@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="My Reading log">
-<title>My Reading log</title>
+<meta name="apple-mobile-web-app-title" content="독서 기록">
+<title>독서 기록</title>
 <style>
 :root{
   --bg:#ffffff;--surface:#ffffff;--ink:#222325;--muted:#868991;--line:#e6e8ed;
@@ -26,6 +26,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sticky-header{
   position:sticky;top:0;z-index:20;background:var(--bg);
   padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:8px;margin-bottom:2px;
+  margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;
 }
 .header-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .app-title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
@@ -51,9 +52,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .filter-btn{
   height:30px;border:1px solid var(--line);background:var(--surface);border-radius:9px;
   padding:0 9px;font-size:11.5px;font-weight:700;color:#5a5e66;cursor:pointer;
-  white-space:nowrap;flex-shrink:0;
+  white-space:nowrap;flex-shrink:0;width:30px;display:inline-flex;align-items:center;justify-content:center;
 }
 .filter-btn.active{background:#222325;border-color:#222325;color:#fff}
+.filter-btn[data-filter="reading"].active{background:var(--read-bg);border-color:var(--read-line);color:var(--read-ink)}
+.filter-btn[data-filter="paused"].active{background:var(--pause-bg);border-color:var(--pause-line);color:var(--pause-ink)}
+.filter-btn[data-filter="done"].active{background:var(--done-bg);border-color:var(--done-line);color:var(--done-ink)}
+.filter-btn[data-filter="wishlist"].active{background:#f2f4f7;border-color:#cfd5df;color:#4a4d54}
 .sort-btn{height:30px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:0 9px;font-size:11.5px;font-weight:750;color:#4a4d54;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .sort-btn:active{background:#f5f6f8}
 .sort-btn.active{background:#222325;border-color:#222325;color:#fff}
@@ -103,7 +108,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .book-body{min-width:0;display:flex;flex-direction:column}
 .book-title{
   font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.25;
-  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   padding-right:30px;
 }
 
@@ -112,7 +117,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .book-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:8px}
 .icon-btn{
-  width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;
+  width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:10px;
   color:#5a5e66;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;text-decoration:none;
 }
 .icon-btn:active{background:#f5f6f8}
@@ -123,45 +128,56 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .book-list.compact-list .book-row{
   display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
-  column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;
+  column-gap:10px;row-gap:3px;align-items:center;padding:11px 0;
 }
-.book-list.compact-list .book-cover,.book-list.compact-list .drag-handle{display:none}
+.book-list.compact-list .book-cover,.book-list.compact-list .drag-handle{display:none!important}
 .book-list.compact-list .book-body{display:contents}
 .book-list.compact-list .book-title{
-  grid-column:1 / -1;grid-row:1;font-size:14px;font-weight:800;line-height:1.25;padding-right:0;
+  grid-column:1 / -1;grid-row:1;font-size:14px;font-weight:800;line-height:1.25;padding-right:0;cursor:pointer;
 }
 .book-list.compact-list .book-info-sub{
   grid-column:1;grid-row:2;min-width:0;display:flex;flex-direction:column;gap:2px;
 }
-.book-list.compact-list .book-meta{margin-top:0;font-size:11.5px;line-height:1.3}
-.book-list.compact-list .book-period{margin-top:0;font-size:11.5px;line-height:1.3;min-height:0}
+.book-list.compact-list .book-meta{margin-top:0;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.book-list.compact-list .book-period{margin-top:0;font-size:11.5px;line-height:1.3;min-height:0;color:#4a4d54}
 .book-list.compact-list .book-actions{
-  grid-column:2;grid-row:2;align-self:end;justify-self:end;
+  grid-column:2;grid-row:2;align-self:center;justify-self:end;
   margin-top:0;padding-top:0;gap:5px;
 }
-.book-list.compact-list .icon-btn{width:30px;height:30px;border-radius:9px}
 
 .empty-msg{text-align:center;color:var(--muted);font-size:12.5px;padding:22px 12px;border-bottom:1px solid var(--line)}
 
 /* 통계 */
-.period-tabs{display:grid;grid-template-columns:repeat(3,64px);align-items:center;justify-items:center;width:fit-content;margin:0 auto;border-bottom:1px solid var(--line)}
-.period-tab{position:relative;width:100%;border:none;background:transparent;height:36px;font-size:12.5px;font-weight:650;color:#868991;cursor:pointer}
-.period-tab.active{color:#24529c;font-weight:750}
-.period-tab.active::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:#3b6ec2}
-
-.stat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
 .stat-title{font-size:18px;font-weight:800;letter-spacing:-.04em}
-.nav-pair{display:inline-flex;align-items:center;gap:6px}
-.today-btn{
-  height:34px;border:1px solid var(--line);background:#fff;border-radius:11px;
-  padding:0 11px;font-size:12px;font-weight:700;color:#24529c;cursor:pointer;white-space:nowrap;
+.stat-year-select-title{
+  appearance:none;-webkit-appearance:none;
+  border:none;background:transparent;padding:2px 22px 2px 0;
+  font-size:16.6px;font-weight:800;letter-spacing:-.03em;color:var(--ink);
+  cursor:pointer;font-variant-numeric:tabular-nums;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a4d54' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 2px center;
 }
-.today-btn:active{background:#f5f6f8}
+.stat-year-select-title option{font-size:14px;font-weight:600}
+.stat-year-select-title:focus-visible{outline:2px solid #c6daf7;outline-offset:2px;border-radius:4px}
+.stat-divider{border:none;border-top:1px solid var(--line);margin:10px 0}
+.stat-metric-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:4px 18px;font-size:16.6px;font-weight:400;color:var(--ink);
+}
+.stat-metric-row .stat-label{font-size:16.6px;font-weight:400;color:#4a4d54}
+.stat-metric-row .stat-val{display:inline-flex;align-items:baseline;gap:4px;margin-left:auto;text-align:right}
+.stat-metric-row .stat-num{font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat-metric-row .stat-pct{font-size:13px;color:var(--muted);font-weight:400}
 .mini-btn{
   width:36px;height:34px;border:1px solid var(--line);background:#fff;border-radius:11px;
   display:inline-flex;align-items:center;justify-content:center;color:#4a4d54;cursor:pointer;
 }
 .mini-btn:active{background:#f5f6f8}
+.today-btn{
+  height:34px;border:1px solid var(--line);background:#fff;border-radius:11px;
+  padding:0 11px;font-size:12px;font-weight:700;color:#24529c;cursor:pointer;white-space:nowrap;
+}
+.today-btn:active{background:#f5f6f8}
 
 .summary-inline{
   display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;text-align:center;
@@ -170,73 +186,66 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .summary-inline .stat-label{font-size:16.6px;font-weight:400;color:#4a4d54}
 .summary-inline .stat-num{font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.summary-inline .stat-pct{font-size:15px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 .summary-inline .stat-sep{color:var(--muted);font-weight:400}
 
-.author-rank-card{border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:12px;background:#fff}
+.author-rank-card{border:1px solid var(--line);border-radius:7px;padding:11px 14px;margin-bottom:12px;background:#fff}
 .author-rank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.author-rank-title{font-size:12px;font-weight:750;color:#4a4d54}
+.author-rank-title{font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
 .author-more-btn{
   border:none;background:transparent;padding:0;color:#24529c;
   font-size:11.5px;font-weight:650;cursor:pointer;
 }
-.author-rank-list{list-style:none;margin:0;padding:0;font-size:12px;font-weight:400;line-height:1.45;color:var(--ink)}
-.author-rank-list li{display:flex;align-items:baseline;gap:7px;padding:1px 0}
-.author-rank-list .rank-no{color:var(--muted);font-variant-numeric:tabular-nums;min-width:14px}
-.author-rank-list .rank-cnt{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.author-rank-list{list-style:none;margin:0;padding:0;font-size:12px;font-weight:400;line-height:1.5;color:var(--ink)}
+.author-rank-list li{display:flex;align-items:baseline;gap:7px;padding:2px 0}
+.author-rank-list .rank-no{color:var(--muted);font-variant-numeric:tabular-nums;min-width:14px;flex-shrink:0}
+.author-rank-names{flex:1;min-width:0;display:flex;flex-wrap:wrap;column-gap:4px;row-gap:1px}
+.author-name-item{white-space:nowrap}
+.author-rank-list .rank-cnt{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;flex-shrink:0}
 
+/* 캘린더 (최대 4레인, 바 14px, 간격 2px, 하단 여백 4px) */
 .tb-calendar{
   border:none;border-bottom:1px solid var(--line);border-radius:0;overflow-x:clip;
   margin:0 -16px 0;background:#fff;width:calc(100% + 32px);max-width:none;
 }
 .tb-dow-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:transparent;border-bottom:1px solid var(--line)}
-.tb-dow{text-align:center;font-size:10.5px;font-weight:600;color:var(--muted);padding:2px 0 5px}
+.tb-dow{text-align:center;font-size:10.5px;font-weight:600;color:var(--muted);padding:2px 0 4px}
 .tb-dow.sun{color:#c53030}.tb-dow.sat{color:#24529c}
 
-.tb-week{position:relative;min-height:78px;border-bottom:1px solid #eef0f4;overflow:hidden}
+.tb-week{position:relative;min-height:76px;border-bottom:1px solid #eef0f4;overflow:hidden}
 .tb-week:last-child{border-bottom:none}
 .tb-day-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));pointer-events:none}
-.tb-day-col{border-right:1px solid #f2f4f7;padding:3px 4px 0;font-size:10px;font-weight:400;color:#6c7078;font-variant-numeric:tabular-nums}
+.tb-day-col{position:relative;border-right:1px solid #f2f4f7;padding:2px 4px 0;font-size:10px;font-weight:400;color:#6c7078;font-variant-numeric:tabular-nums}
 .tb-day-col:last-child{border-right:none}
 .tb-day-col.outside{color:#c5c9d1;background:#fcfcfd}
-.tb-day-col.today .tb-day-num{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:999px;background:#222325;color:#fff}
+.tb-day-col.today .tb-day-num{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:999px;background:#222325;color:#fff}
+.tb-day-head{display:inline-flex;align-items:center;gap:3px}
+.tb-day-overflow{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:0 4px;height:14px;line-height:14px;
+  font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;
+}
 
-.tb-bars{position:relative;padding-top:20px;padding-bottom:5px;display:grid;gap:1.5px}
-.tb-lane{position:relative;height:15px}
+.tb-bars{position:relative;padding-top:17px;padding-bottom:4px;display:grid;gap:2px}
+.tb-lane{position:relative;height:14px}
 .tb-bar{
-  position:absolute;top:0;height:15px;padding:0 5px;
-  display:flex;align-items:center;font-size:9.5px;font-weight:400;
+  position:absolute;top:0;height:14px;padding:0 4px;
+  display:flex;align-items:center;font-size:9.2px;font-weight:400;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
   border-radius:2px;
 }
 .tb-bar.cont-left{border-top-left-radius:0;border-bottom-left-radius:0}
 .tb-bar.cont-right{border-top-right-radius:0;border-bottom-right-radius:0}
-.tb-more{font-size:9px;font-weight:400;color:var(--muted);padding:1px 6px}
 
 .year-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin-bottom:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .month-card{padding:4px 0;text-align:center;min-width:0}
 .month-card strong{display:block;font-size:12px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .month-card small{display:block;font-size:10px;color:var(--muted);font-weight:650}
 
-.list-sort-bar{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:nowrap;margin:4px 0 8px}
-.stat-toolbar{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:nowrap;margin:6px 0 8px}
 .stat-select{
   height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;
   padding:0 8px;font-size:11.5px;font-weight:700;color:#4a4d54;cursor:pointer;flex-shrink:1;min-width:0;
 }
-.custom-range-popover{
-  position:absolute;right:0;top:36px;z-index:30;
-  display:flex;align-items:center;gap:6px;
-  padding:8px 10px;border:1px solid var(--line);border-radius:12px;
-  background:#fff;box-shadow:0 10px 26px rgba(15,23,42,0.12);
-}
-.custom-range-popover input[type="date"]{
-  height:30px;border:1px solid var(--line);border-radius:9px;padding:0 7px;
-  font-size:11.5px;background:#fff;color:var(--ink);
-}
-.custom-range-popover span{font-size:12px;color:var(--muted)}
-
-.slide-list{overflow:visible;padding-right:0}
 
 /* 설정 */
 .block{margin-bottom:18px}
@@ -264,9 +273,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.36);display:none;align-items:center;justify-content:center;padding:18px;z-index:120}
 .modal-backdrop.open{display:flex}
 .modal-card{width:100%;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;max-height:86vh;overflow-y:auto}
-.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.modal-title{font-size:15px;font-weight:800}
-.modal-close{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.modal-title{font-size:15px;font-weight:800;line-height:1.35;word-break:break-word}
+.modal-close{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .field{margin-bottom:10px}
 .field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:650}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;background:#fff;color:var(--ink)}
@@ -284,7 +293,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 .color-custom-btn input[type="color"]{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:none;padding:0;cursor:pointer}
 .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
-.modal-footer-right{display:flex;gap:8px;margin-left:auto}
+.modal-footer-right{display:flex;gap:6px;margin-left:auto;align-items:center}
 
 .yes24-box{border:1px solid var(--line);background:#fafbfc;border-radius:12px;padding:10px;margin-bottom:12px}
 .yes24-row{display:flex;gap:6px}
@@ -299,6 +308,86 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222325;color:#fff;padding:9px 15px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;white-space:nowrap}
 .toast.show{opacity:1}
+
+.home-cal-wrap{margin:4px 0 7px}
+.home-cal-wrap .tb-calendar{margin:0 -16px;width:calc(100% + 32px)}
+.home-cal-wrap .tb-bar{cursor:pointer}
+.home-order-bar{
+  display:flex;align-items:center;justify-content:flex-end;gap:6px;
+  margin:1px 0 4px;
+}
+.home-order-actions{display:inline-flex;align-items:center;gap:5px}
+.home-order-btn{
+  width:26px;height:26px;border:1px solid var(--line);background:#fff;border-radius:7px;
+  padding:0;color:#4a4d54;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.home-order-btn:active{background:#f5f6f8}
+.home-order-btn.active{background:#222325;border-color:#222325;color:#fff}
+.thumb-card.order-editing{border-color:#cfd5df;box-shadow:0 2px 6px rgba(15,23,42,0.06)}
+.thumb-order-controls{
+  position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:center;
+  padding:3px;background:rgba(255,255,255,0.92);backdrop-filter:blur(4px);
+  border-top:1px solid rgba(0,0,0,0.06);gap:2px;
+}
+.thumb-move-btn{
+  flex:1;height:22px;border:1px solid var(--line);background:#fff;border-radius:5px;
+  color:#222325;font-size:11px;font-weight:800;cursor:pointer;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.thumb-move-btn:disabled{opacity:0.3;cursor:default}
+.thumb-order-badge{
+  position:absolute;top:3px;left:3px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:999px;background:#222325;color:#fff;font-size:10px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+}
+
+.acc-section{margin-top:12px}
+.acc-header{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:none;background:transparent;padding:8px 0;cursor:pointer;
+  font-size:13px;font-weight:800;color:#4a4d54;text-align:left;
+}
+.acc-left{display:inline-flex;align-items:center;gap:6px}
+.acc-chevron{display:inline-flex;transition:transform .18s ease;color:var(--muted)}
+.acc-section.collapsed .acc-chevron{transform:rotate(-90deg)}
+.acc-count{font-size:11.5px;color:var(--muted);font-weight:650}
+.acc-body{display:block}
+.acc-section.collapsed .acc-body{display:none}
+
+.search-toolbar-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin:8px 0 6px;flex-wrap:wrap;
+}
+
+.book-list.thumb-grid{
+  border-top:none!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:6px!important;
+  padding:6px 0 4px!important;
+}
+.thumb-card{
+  position:relative;aspect-ratio:62/92!important;width:100%!important;min-width:0!important;
+  border:1px solid var(--line);background:#f7f8fa;
+  overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#9aa0a8;
+}
+.thumb-card img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-fallback{padding:6px;font-size:10.5px;font-weight:700;color:#4a4d54;text-align:center;line-height:1.25;word-break:break-word}
+
+.stat-year-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}
+.stat-year-controls{display:inline-flex;align-items:center;gap:6px}
+.stat-card-box{border:1px solid var(--line);border-radius:7px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.goal-progress-track{width:100%;height:7px;border-radius:999px;background:#eef0f4;overflow:hidden;margin-top:8px}
+.goal-progress-fill{height:100%;background:#222325;border-radius:999px;transition:width .25s ease}
+
+.detail-kv{display:grid;grid-template-columns:64px 1fr;gap:6px 10px;font-size:12.5px;margin-top:4px}
+.detail-kv dt{color:var(--muted);font-weight:650}
+.detail-kv dd{margin:0;color:var(--ink);word-break:break-word}
+.period-split{display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+.period-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.period-tag{color:var(--muted);font-size:11.5px;font-weight:650}
+.period-badge{color:var(--accent);font-size:11.5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -307,57 +396,110 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <main id="view-home">
     <div class="sticky-header">
       <div class="header-bar">
-        <div style="display:flex;align-items:baseline">
-          <h1 class="app-title">My Reading log</h1>
-        </div>
+        <h1 class="app-title">지금 읽는 책</h1>
       </div>
       <div class="search-add-row">
-        <input type="search" class="search-input" id="bookSearchInput" placeholder="제목, 저자, 출판사 검색 또는 책 추가">
-        <button type="button" class="add-inline-btn" id="openAddBookBtn" aria-label="책 추가" title="책 추가">+</button>
-      </div>
-      <div class="sort-row">
-        <div class="filter-pills" role="tablist" aria-label="상태 필터">
-          <button type="button" class="filter-btn active" data-filter="all">전체</button>
-          <button type="button" class="filter-btn" data-filter="reading">읽는 중</button>
-          <button type="button" class="filter-btn" data-filter="wishlist">읽고 싶음</button>
-          <button type="button" class="filter-btn" data-filter="paused">중단</button>
+        <div id="homeCalMonthLabel" style="flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums"></div>
+        <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+          <button type="button" class="today-btn" id="homeCalTodayBtn" style="height:35px">오늘</button>
+          <button type="button" class="mini-btn" id="homeCalPrevBtn" style="width:35px;height:35px" aria-label="이전 달"></button>
+          <button type="button" class="mini-btn" id="homeCalNextBtn" style="width:35px;height:35px" aria-label="다음 달"></button>
+          <button type="button" class="add-inline-btn" id="openAddBookBtn" aria-label="책 추가" title="책 추가">+</button>
         </div>
-        <button type="button" class="sort-btn" id="sortToggleBtn">최신순 ▼</button>
       </div>
     </div>
 
-    <div id="readingSection">
-      <div class="section-label">
-        <span>읽는 중</span>
-        <small id="readingCountLabel">0권</small>
+    <div id="homeCalendarWrap" class="home-cal-wrap"></div>
+
+    <div id="homeReadingAnchor">
+      <div class="home-order-bar" id="homeOrderBar">
+        <div class="home-order-actions">
+          <button type="button" class="home-order-btn" id="homeOrderToggleBtn" aria-label="순서 변경" title="순서 변경"></button>
+        </div>
       </div>
-      <div class="book-list" id="readingList"></div>
+      <div class="book-list thumb-grid" id="homeReadingList"></div>
+    </div>
+  </main>
+
+  <!-- 검색 -->
+  <main id="view-search" style="display:none">
+    <div class="sticky-header">
+      <div class="header-bar">
+        <h1 class="app-title">책 검색 · 보관함</h1>
+      </div>
+      <div class="search-add-row">
+        <input type="search" class="search-input" id="bookSearchInput" placeholder="제목, 저자, 출판사 검색">
+        <button type="button" class="add-inline-btn" id="searchAddBookBtn" aria-label="책 추가" title="책 추가">+</button>
+      </div>
+      <div class="search-toolbar-row">
+        <div class="filter-pills" role="tablist" aria-label="상태 필터">
+          <button type="button" class="filter-btn active" data-filter="all" title="전체" aria-label="전체"></button>
+          <button type="button" class="filter-btn" data-filter="reading" title="읽는 중" aria-label="읽는 중"></button>
+          <button type="button" class="filter-btn" data-filter="paused" title="중단" aria-label="중단"></button>
+          <button type="button" class="filter-btn" data-filter="done" title="완독" aria-label="완독"></button>
+          <button type="button" class="filter-btn" data-filter="wishlist" title="읽고 싶음" aria-label="읽고 싶음"></button>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:5px">
+          <select class="stat-select" id="searchSortSelect" aria-label="정렬 기준">
+            <option value="end_desc">완독일 최신순</option>
+            <option value="end_asc">완독일 과거순</option>
+            <option value="start_desc">시작일 최신순</option>
+            <option value="start_asc">시작일 과거순</option>
+            <option value="title_asc">가나다순</option>
+            <option value="order_desc">입력 최신순</option>
+            <option value="order_asc">입력 과거순</option>
+          </select>
+          <button type="button" class="view-toggle-btn" id="searchViewCycleBtn" title="보기 전환: 기본형" aria-label="보기 전환: 기본형"></button>
+        </div>
+      </div>
     </div>
 
-    <div id="wishlistSection">
-      <div class="section-label" style="margin-top:22px">
-        <span>읽고 싶음</span>
-        <small id="wishlistCountLabel">0권</small>
-      </div>
-      <div class="book-list" id="wishlistList"></div>
-    </div>
+    <section class="acc-section" id="acc-all">
+      <button type="button" class="acc-header" data-acc="all">
+        <span class="acc-left"><span class="acc-chevron">▾</span><span>전체</span></span>
+        <span class="acc-count" id="allCountLabel">0권</span>
+      </button>
+      <div class="acc-body" id="allList"></div>
+    </section>
 
-    <div id="pausedSection">
-      <div class="section-label" style="margin-top:22px">
-        <span>중단</span>
-        <small id="pausedCountLabel">0권</small>
-      </div>
-      <div class="book-list" id="pausedList"></div>
-    </div>
+    <section class="acc-section" id="acc-reading">
+      <button type="button" class="acc-header" data-acc="reading">
+        <span class="acc-left"><span class="acc-chevron">▾</span><span>읽는 중</span></span>
+        <span class="acc-count" id="readingCountLabel">0권</span>
+      </button>
+      <div class="acc-body" id="readingList"></div>
+    </section>
+
+    <section class="acc-section" id="acc-wishlist">
+      <button type="button" class="acc-header" data-acc="wishlist">
+        <span class="acc-left"><span class="acc-chevron">▾</span><span>읽고 싶음</span></span>
+        <span class="acc-count" id="wishlistCountLabel">0권</span>
+      </button>
+      <div class="acc-body" id="wishlistList"></div>
+    </section>
+
+    <section class="acc-section" id="acc-done">
+      <button type="button" class="acc-header" data-acc="done">
+        <span class="acc-left"><span class="acc-chevron">▾</span><span>완독</span></span>
+        <span class="acc-count" id="doneCountLabel">0권</span>
+      </button>
+      <div class="acc-body" id="doneList"></div>
+    </section>
+
+    <section class="acc-section" id="acc-paused">
+      <button type="button" class="acc-header" data-acc="paused">
+        <span class="acc-left"><span class="acc-chevron">▾</span><span>중단</span></span>
+        <span class="acc-count" id="pausedCountLabel">0권</span>
+      </button>
+      <div class="acc-body" id="pausedList"></div>
+    </section>
   </main>
 
   <!-- 통계 -->
   <main id="view-stats" style="display:none">
     <div class="sticky-header">
-      <div class="period-tabs" role="tablist">
-        <button type="button" class="period-tab active" data-period="month">월간</button>
-        <button type="button" class="period-tab" data-period="year">연간</button>
-        <button type="button" class="period-tab" data-period="all">전체</button>
+      <div class="header-bar" style="margin-bottom:0">
+        <h1 class="app-title">통계</h1>
       </div>
     </div>
     <div id="statsContent"></div>
@@ -415,7 +557,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <section class="block">
       <div style="display:flex;justify-content:space-between;font-size:14px">
         <strong>앱 버전</strong>
-        <span style="font-size:11.5px;color:var(--muted)">2.22 (2026.12)</span>
+        <span style="font-size:11.5px;color:var(--muted)">2.25 (2026.12)</span>
       </div>
     </section>
   </main>
@@ -426,11 +568,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button type="button" class="tab-btn active" data-tab="home" aria-label="홈" title="홈">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
     </button>
+    <button type="button" class="tab-btn" data-tab="search" aria-label="검색" title="검색">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
     <button type="button" class="tab-btn" data-tab="stats" aria-label="통계" title="통계">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="18" y1="20" x2="18" y2="10"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
     </button>
     <button type="button" class="tab-btn" data-tab="settings" aria-label="설정" title="설정">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
 </nav>
@@ -442,15 +587,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <script>
 const STORAGE_KEY = 'readingLogApp_v1';
+const SEED_FLAG_KEY = 'readingLogApp_seeded_v1';
 const YES24_PROXY_URL = 'https://yes24-proxy.aditidoll.workers.dev/';
-const MAX_WEEK_LANES = 5;
+const MAX_WEEK_LANES = 4;
 const DEFAULT_BAR_PALETTE = [
   '#d7e7fb', '#d3efe2', '#f9e7b8', '#f8d4d8', '#e3daf8',
   '#cdeef2', '#fae0c4', '#e5e9cf', '#e9d8ea', '#e2e5ea'
 ];
+
 const PLAY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
 const PAUSE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>';
-const STOP_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>';
+const CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const ALL_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+const WISH_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+
+const ORDER_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
 const HANDLE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>';
 const EDIT_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
 const LINK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
@@ -460,6 +611,7 @@ const PREV_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" st
 const NEXT_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
 const LIST_VIEW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>';
 const CARD_VIEW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>';
+const THUMB_VIEW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
 const BOOK_PLACEHOLDER_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 
 function toIsoDate(d) {
@@ -524,7 +676,7 @@ function buildPartialDate(yRaw, mRaw, dRaw) {
   if (da < 1 || da > 31) return `${yClean}-${mPad}`;
   return `${yClean}-${mPad}-${String(da).padStart(2, '0')}`;
 }
-function fmtPartialDotDate(iso, emptyLabel = '????.??.??') {
+function fmtPartialDotDate(iso, emptyLabel = '-') {
   const norm = normalizePartialDate(iso);
   if (!norm) return emptyLabel;
   const parts = norm.split('-');
@@ -590,6 +742,63 @@ function getContrastTextColor(hex) {
   const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
   return lum > 0.34 ? '#181a1f' : '#ffffff';
 }
+
+function createSeedBooks() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return [
+    {
+      id: 'seed-1', createdAt: `${y}-${m}-01`, orderSeq: 7,
+      title: '천리안', author: '마쓰오카 게이스케', publisher: '쇼가쿠칸', pages: 571,
+      coverUrl: '', productUrl: '', startDate: `${y}-${m}-01`, startUnknown: false,
+      endDate: '', paused: false, barColor: '#d7e7fb', memo: '샘플: 읽는 중 (4권 초과 테스트용)'
+    },
+    {
+      id: 'seed-2', createdAt: `${y}-${m}-02`, orderSeq: 6,
+      title: '죄의 끝', author: '히가시야마 아키라', publisher: '해피북스투유', pages: 336,
+      coverUrl: '', productUrl: '', startDate: `${y}-${m}-02`, startUnknown: false,
+      endDate: '', paused: false, barColor: '#d3efe2', memo: '샘플: 읽는 중'
+    },
+    {
+      id: 'seed-3', createdAt: `${y}-${m}-03`, orderSeq: 5,
+      title: '엘리펀트 헤드', author: '백온유', publisher: '문학동네', pages: 288,
+      coverUrl: '', productUrl: '', startDate: `${y}-${m}-03`, startUnknown: false,
+      endDate: '', paused: false, barColor: '#f8d4d8', memo: '샘플: 읽는 중'
+    },
+    {
+      id: 'seed-4', createdAt: `${y}-${m}-04`, orderSeq: 4,
+      title: '덴데라', author: '야마다 아미', publisher: '검은숲', pages: 364,
+      coverUrl: '', productUrl: '', startDate: `${y}-${m}-04`, startUnknown: false,
+      endDate: '', paused: false, barColor: '#f9e7b8', memo: '샘플: 읽는 중'
+    },
+    {
+      id: 'seed-5', createdAt: `${y}-${m}-05`, orderSeq: 3,
+      title: '밤의 피크닉', author: '온다 리쿠', publisher: '알에이치코리아', pages: 412,
+      coverUrl: '', productUrl: '', startDate: `${y}-${m}-05`, startUnknown: false,
+      endDate: '', paused: false, barColor: '#e3daf8', memo: '샘플: +1 초과 테스트'
+    },
+    {
+      id: 'seed-6', createdAt: `${y}-${m}-06`, orderSeq: 2,
+      title: '모순', author: '양귀자', publisher: '쓰다', pages: 308,
+      coverUrl: '', productUrl: '', startDate: `${y}-${m}-06`, startUnknown: false,
+      endDate: '', paused: false, barColor: '#cdeef2', memo: '샘플: +2 초과 테스트'
+    },
+    {
+      id: 'seed-7', createdAt: '2025-04-25', orderSeq: 1,
+      title: '네가 손에 쥐어야 했던 황금에 대해서', author: '오가와 사토시', publisher: '소미미디어', pages: 304,
+      coverUrl: '', productUrl: '', startDate: '2025-04-25', startUnknown: false,
+      endDate: '2025-05-04', paused: false, barColor: '#fae0c4', memo: '샘플: 완독 (10일)'
+    },
+    {
+      id: 'seed-8', createdAt: '2025-12-24', orderSeq: 0,
+      title: 'EBS랑 홈스쿨 초등 필수 영단어 LEVEL 1', author: 'EBS', publisher: '한국교육방송공사', pages: 230,
+      coverUrl: '', productUrl: '', startDate: '2025-12-24', startUnknown: false,
+      endDate: '', paused: true, barColor: '#e5e9cf', memo: '샘플: 중단 (일수 미표기)'
+    }
+  ];
+}
+
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -617,7 +826,20 @@ function loadState() {
       };
     }
   } catch (e) {}
+
   const curYear = String(new Date().getFullYear());
+  const seeded = !localStorage.getItem(SEED_FLAG_KEY);
+  if (seeded) {
+    localStorage.setItem(SEED_FLAG_KEY, '1');
+    const initial = {
+      books: createSeedBooks(),
+      yearlyGoal: 12,
+      yearlyGoalsByYear: { [curYear]: 12 },
+      barPalette: [...DEFAULT_BAR_PALETTE]
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+    return initial;
+  }
   return { books: [], yearlyGoal: 12, yearlyGoalsByYear: { [curYear]: 12 }, barPalette: [...DEFAULT_BAR_PALETTE] };
 }
 function saveState() {
@@ -655,20 +877,17 @@ let state = loadState();
 let currentTab = 'home';
 let homeFilter = 'all';
 let sortOrder = 'desc';
-let yearSortMode = 'end_desc';
-let allSortMode = 'end_desc';
-let statsViewMode = 'card';
-let allRangeFilter = 'all';
-let allCustomStart = '';
-let allCustomEnd = '';
-let customPopoverOpen = false;
 let searchQuery = '';
-let allSearchQuery = '';
-let statsPeriod = 'month';
 let refDate = new Date();
+let homeCalDate = new Date();
+let searchSortMode = 'end_desc';
+let searchViewMode = 'card';
+let statsYear = new Date().getFullYear();
+const accCollapsed = { all: false, reading: false, wishlist: false, done: false, paused: false };
 let selectedPaletteIndex = 0;
 let goalSettingsYear = String(new Date().getFullYear());
 let authorRankExpanded = false;
+let homeOrderMode = false;
 
 let toastTimer;
 function toast(msg) {
@@ -698,21 +917,44 @@ function formatReadingPeriodText(b) {
   if (!hasStart && !unknownStart && !hasEnd) return '';
   const today = todayStr();
   if (hasEnd) {
-    const sTxt = hasStart ? fmtPartialDotDate(b.startDate) : '????.??.??';
-    const eTxt = fmtPartialDotDate(b.endDate);
+    const sTxt = hasStart ? fmtPartialDotDate(b.startDate, '????.??.??') : '????.??.??';
+    const eTxt = fmtPartialDotDate(b.endDate, '????.??.??');
     const days = hasStart ? diffDaysInclusive(b.startDate, b.endDate) : null;
     return days ? `${sTxt}~${eTxt}(${days}일)` : `${sTxt}~${eTxt}`;
   }
-  const sTxt = hasStart ? fmtPartialDotDate(b.startDate) : '????.??.??';
+  const sTxt = hasStart ? fmtPartialDotDate(b.startDate, '????.??.??') : '????.??.??';
   const days = hasStart ? diffDaysInclusive(b.startDate, today) : null;
-  if (b.paused) return days ? `${sTxt}~중단(${days}일째)` : `${sTxt}~중단`;
+  if (b.paused) return `${sTxt}~중단`;
   return days ? `${sTxt}~(${days}일째)` : `${sTxt}~`;
 }
 
-function syncSortButtons() {
-  const homeBtn = document.getElementById('sortToggleBtn');
-  if (homeBtn) homeBtn.textContent = sortOrder === 'asc' ? '과거순 ▲' : '최신순 ▼';
+function formatPopupPeriodHtml(b) {
+  const status = getBookStatus(b);
+  const hasStart = Boolean(normalizePartialDate(b.startDate));
+  const hasEnd = Boolean(normalizePartialDate(b.endDate));
+  const startLabel = hasStart ? fmtPartialDotDate(b.startDate, '-') : '-';
+  const endLabel = hasEnd ? fmtPartialDotDate(b.endDate, '-') : '-';
+  const today = todayStr();
+
+  let startBadge = '';
+  let endBadge = '';
+
+  if (status === 'done') {
+    const days = hasStart && hasEnd ? diffDaysInclusive(b.startDate, b.endDate) : null;
+    if (days) endBadge = `<span class="period-badge">(${days}일)</span>`;
+  } else if (status === 'reading') {
+    const days = hasStart ? diffDaysInclusive(b.startDate, today) : null;
+    if (days) startBadge = `<span class="period-badge">(${days}일째)</span>`;
+  }
+
+  return `
+    <div class="period-split">
+      <div class="period-line"><span class="period-tag">시작</span><span>${esc(startLabel)}</span>${startBadge}</div>
+      <div class="period-line"><span class="period-tag">종료</span><span>${esc(endLabel)}</span>${endBadge}</div>
+    </div>
+  `;
 }
+
 function syncFilterButtons() {
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.filter === homeFilter);
@@ -775,9 +1017,9 @@ function renderPaletteEditor() {
 
 function switchTab(tab) {
   currentTab = tab;
-  customPopoverOpen = false;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('view-home').style.display = tab === 'home' ? '' : 'none';
+  document.getElementById('view-search').style.display = tab === 'search' ? '' : 'none';
   document.getElementById('view-stats').style.display = tab === 'stats' ? '' : 'none';
   document.getElementById('view-settings').style.display = tab === 'settings' ? '' : 'none';
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -886,15 +1128,66 @@ function attachSmoothDragReorder(listEl, books) {
   });
 }
 
-function renderBookRows(listEl, books, emptyText, allowDrag = false) {
+function renderBookRows(listEl, books, emptyText, allowDrag = false, viewMode = 'card') {
+  listEl.classList.remove('book-list', 'compact-list', 'thumb-grid');
   if (!books.length) {
     listEl.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
     return;
   }
+  if (viewMode === 'thumb') {
+    listEl.classList.add('book-list', 'thumb-grid');
+    listEl.innerHTML = books.map(b => {
+      const cover = resolveCoverUrl(b.coverUrl);
+      return `
+        <div class="thumb-card" data-edit-book="${esc(b.id)}" title="${esc(b.title)}">
+          ${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" loading="lazy">` : `<div class="thumb-fallback">${esc(b.title)}</div>`}
+        </div>
+      `;
+    }).join('');
+    listEl.querySelectorAll('.thumb-card img').forEach(img => {
+      img.addEventListener('error', () => {
+        const card = img.closest('.thumb-card');
+        if (card) card.innerHTML = `<div class="thumb-fallback">${esc(img.alt || '')}</div>`;
+      }, { once: true });
+    });
+    listEl.querySelectorAll('.thumb-card[data-edit-book]').forEach(card => {
+      card.onclick = () => openBookDetailModal(card.dataset.editBook);
+    });
+    return;
+  }
+
+  listEl.classList.add('book-list');
+  if (viewMode === 'list') listEl.classList.add('compact-list');
+
   listEl.innerHTML = books.map(b => {
     const periodText = formatReadingPeriodText(b);
     const pageText = b.pages ? `p${Number(b.pages)}` : '페이지 미입력';
     const linkUrl = getBookLinkUrl(b);
+    const status = getBookStatus(b);
+    const linkBtn = linkUrl ? `<a class="icon-btn" href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="URL 열기" title="URL 열기">${LINK_SVG}</a>` : '';
+    const editBtn = `<button type="button" class="icon-btn" data-edit-book="${esc(b.id)}" aria-label="수정" title="수정">${EDIT_SVG}</button>`;
+    const delBtn = `<button type="button" class="icon-btn del" data-del-book="${esc(b.id)}" aria-label="삭제" title="삭제">${TRASH_SVG}</button>`;
+
+    let actionsHtml;
+    if (viewMode === 'list') {
+      if (status === 'reading') {
+        actionsHtml = `<button type="button" class="icon-btn start active" data-start-book="${esc(b.id)}" aria-label="읽는 중" title="읽는 중">${PLAY_SVG}</button>${linkBtn}${editBtn}${delBtn}`;
+      } else if (status === 'paused') {
+        actionsHtml = `<button type="button" class="icon-btn pause active" data-pause-book="${esc(b.id)}" aria-label="중단" title="중단">${PAUSE_SVG}</button>${linkBtn}${editBtn}${delBtn}`;
+      } else if (status === 'done') {
+        actionsHtml = `<button type="button" class="icon-btn end active" data-end-book="${esc(b.id)}" aria-label="완독" title="완독">${CHECK_SVG}</button>${linkBtn}${editBtn}${delBtn}`;
+      } else {
+        actionsHtml = `<button type="button" class="icon-btn start" data-start-book="${esc(b.id)}" aria-label="읽기 시작" title="읽기 시작">${PLAY_SVG}</button>${linkBtn}${editBtn}${delBtn}`;
+      }
+    } else {
+      actionsHtml = `
+        <button type="button" class="icon-btn start ${(b.startDate || b.startUnknown) && !b.paused ? 'active' : ''}" data-start-book="${esc(b.id)}" aria-label="시작" title="시작">${PLAY_SVG}</button>
+        <button type="button" class="icon-btn pause ${b.paused ? 'active' : ''}" data-pause-book="${esc(b.id)}" aria-label="중단" title="중단">${PAUSE_SVG}</button>
+        <button type="button" class="icon-btn end ${b.endDate ? 'active' : ''}" data-end-book="${esc(b.id)}" aria-label="완독" title="완독">${CHECK_SVG}</button>
+        ${linkBtn}${editBtn}${delBtn}
+      `;
+    }
+
     return `
       <article class="book-row" data-id="${esc(b.id)}">
         ${allowDrag ? `<button type="button" class="drag-handle" aria-label="순서 이동" title="드래그해서 순서 이동">${HANDLE_SVG}</button>` : ''}
@@ -902,19 +1195,12 @@ function renderBookRows(listEl, books, emptyText, allowDrag = false) {
           ${resolveCoverUrl(b.coverUrl) ? `<img src="${esc(resolveCoverUrl(b.coverUrl))}" alt="${esc(b.title)}" loading="lazy">` : BOOK_PLACEHOLDER_SVG}
         </div>
         <div class="book-body">
-          <div class="book-title" data-edit-book="${esc(b.id)}">${esc(b.title)}</div>
+          <div class="book-title" ${viewMode === 'list' ? `data-edit-book="${esc(b.id)}"` : ''}>${esc(b.title)}</div>
           <div class="book-info-sub">
             <div class="book-meta">${esc(b.author || '저자 미상')} · ${esc(b.publisher || '출판사 미상')} · ${pageText}</div>
             <div class="book-period">${esc(periodText)}</div>
           </div>
-          <div class="book-actions">
-            <button type="button" class="icon-btn start ${(b.startDate || b.startUnknown) && !b.paused ? 'active' : ''}" data-start-book="${esc(b.id)}" aria-label="시작" title="시작">${PLAY_SVG}</button>
-            <button type="button" class="icon-btn pause ${b.paused ? 'active' : ''}" data-pause-book="${esc(b.id)}" aria-label="중단" title="중단">${PAUSE_SVG}</button>
-            <button type="button" class="icon-btn end ${b.endDate ? 'active' : ''}" data-end-book="${esc(b.id)}" aria-label="종료" title="종료">${STOP_SVG}</button>
-            ${linkUrl ? `<a class="icon-btn" href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="URL 열기" title="URL 열기">${LINK_SVG}</a>` : ''}
-            <button type="button" class="icon-btn" data-edit-book="${esc(b.id)}" aria-label="수정" title="수정">${EDIT_SVG}</button>
-            <button type="button" class="icon-btn del" data-del-book="${esc(b.id)}" aria-label="삭제" title="삭제">${TRASH_SVG}</button>
-          </div>
+          <div class="book-actions">${actionsHtml}</div>
         </div>
       </article>
     `;
@@ -977,7 +1263,12 @@ function renderBookRows(listEl, books, emptyText, allowDrag = false) {
       saveState(); renderAll(); toast('완독 처리되어 통계로 옮겼어요.');
     };
   });
-  listEl.querySelectorAll('[data-edit-book]').forEach(el => { el.onclick = () => openBookModal(el.dataset.editBook); });
+  listEl.querySelectorAll('.book-title[data-edit-book]').forEach(el => {
+    el.onclick = () => openBookDetailModal(el.dataset.editBook);
+  });
+  listEl.querySelectorAll('button.icon-btn[data-edit-book]').forEach(btn => {
+    btn.onclick = () => openBookModal(btn.dataset.editBook);
+  });
   listEl.querySelectorAll('[data-del-book]').forEach(btn => {
     btn.onclick = () => {
       if (!confirm('이 책 기록을 삭제할까요?')) return;
@@ -987,28 +1278,353 @@ function renderBookRows(listEl, books, emptyText, allowDrag = false) {
   });
 }
 
+function renderHomeCalendar(y, m) {
+  const firstOfMonth = new Date(y, m, 1, 12, 0, 0);
+  const lastOfMonth = new Date(y, m + 1, 0, 12, 0, 0);
+  const gridStart = addDays(firstOfMonth, -firstOfMonth.getDay());
+  const gridEnd = addDays(lastOfMonth, 6 - lastOfMonth.getDay());
+  const totalDays = Math.round((gridEnd - gridStart) / 86400000) + 1;
+  const weeksCount = Math.ceil(totalDays / 7);
+  const todayIso = todayStr();
+
+  const booksWithPeriod = state.books
+    .filter(b => !b.paused)
+    .map((b, idx) => {
+      const sNorm = normalizePartialDate(b.startDate);
+      const eNorm = normalizePartialDate(b.endDate);
+      const hasEnd = Boolean(eNorm);
+      if (hasEnd && !isFullIsoDate(eNorm)) return null;
+      const calStartIso = getCalendarStartIso(sNorm, todayIso);
+      if (!calStartIso && !hasEnd) return null;
+      const startIso = calStartIso || eNorm;
+      const endIso = hasEnd ? eNorm : todayIso;
+      const bg = getDefaultBookColor(b, idx);
+      return {
+        id: b.id, title: b.title, author: b.author, orderSeq: Number(b.orderSeq) || 0,
+        startDate: b.startDate, endDate: b.endDate, startUnknown: b.startUnknown, paused: b.paused,
+        bg, fg: getContrastTextColor(bg),
+        start: parseIsoDate(startIso), end: parseIsoDate(endIso)
+      };
+    })
+    .filter(b => b && b.end >= b.start);
+
+  const dows = ['일', '월', '화', '수', '목', '금', '토'];
+  const dowHtml = dows.map((d, i) => `<div class="tb-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
+
+  let weeksHtml = '';
+
+  for (let w = 0; w < weeksCount; w++) {
+    const wStart = addDays(gridStart, w * 7);
+    const wEnd = addDays(wStart, 6);
+
+    const segs = booksWithPeriod
+      .filter(b => b.start <= wEnd && b.end >= wStart)
+      .map(b => {
+        const sIdx = Math.max(0, Math.round((b.start - wStart) / 86400000));
+        const eIdx = Math.min(6, Math.round((b.end - wStart) / 86400000));
+        return {
+          ...b, sIdx, eIdx,
+          contLeft: b.start < wStart, contRight: b.end > wEnd
+        };
+      })
+      .sort((a, b) => (b.orderSeq - a.orderSeq) || (a.sIdx - b.sIdx) || (b.eIdx - a.eIdx));
+
+    const lanes = Array.from({ length: MAX_WEEK_LANES }, () => []);
+    const laneEnd = Array(MAX_WEEK_LANES).fill(-1);
+    const overflowSegs = [];
+
+    segs.forEach(seg => {
+      let placed = false;
+      for (let i = 0; i < MAX_WEEK_LANES; i++) {
+        if (seg.sIdx > laneEnd[i]) {
+          lanes[i].push(seg);
+          laneEnd[i] = seg.eIdx;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) overflowSegs.push(seg);
+    });
+
+    const colsHtml = Array.from({ length: 7 }, (_, c) => {
+      const d = addDays(wStart, c);
+      const iso = toIsoDate(d);
+      const outside = d.getMonth() !== m;
+      const isToday = iso === todayIso;
+      const dayOverflowCount = overflowSegs.filter(s => s.sIdx <= c && s.eIdx >= c).length;
+      const badge = dayOverflowCount > 0 ? `<span class="tb-day-overflow">+${dayOverflowCount}</span>` : '';
+      return `
+        <div class="tb-day-col ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}">
+          <span class="tb-day-head"><span class="tb-day-num">${d.getDate()}</span>${badge}</span>
+        </div>
+      `;
+    }).join('');
+
+    const lanesHtml = lanes.map(items => {
+      const bars = items.map(it => {
+        const leftPct = (it.sIdx / 7) * 100;
+        const widthPct = ((it.eIdx - it.sIdx + 1) / 7) * 100;
+        const cls = ['tb-bar', it.contLeft ? 'cont-left' : '', it.contRight ? 'cont-right' : ''].filter(Boolean).join(' ');
+        return `<div class="${cls}" data-detail-book="${esc(it.id)}" style="left:calc(${leftPct}% + 1px);width:calc(${widthPct}% - 2px);background:${esc(it.bg)};color:${esc(it.fg)}" title="${esc(it.title)}">${esc(it.title)}</div>`;
+      }).join('');
+      return `<div class="tb-lane">${bars}</div>`;
+    }).join('');
+
+    weeksHtml += `
+      <div class="tb-week">
+        <div class="tb-day-cols">${colsHtml}</div>
+        <div class="tb-bars">${lanesHtml}</div>
+      </div>
+    `;
+  }
+
+  return `<div class="tb-calendar"><div class="tb-dow-row">${dowHtml}</div>${weeksHtml}</div>`;
+}
+
+function moveHomeReadingBook(bookId, delta) {
+  const readingBooks = state.books
+    .filter(b => getBookStatus(b) === 'reading')
+    .sort(compareByInputOrder);
+  const idx = readingBooks.findIndex(b => b.id === bookId);
+  const nextIdx = idx + delta;
+  if (idx < 0 || nextIdx < 0 || nextIdx >= readingBooks.length) return;
+
+  const reordered = [...readingBooks];
+  const [picked] = reordered.splice(idx, 1);
+  reordered.splice(nextIdx, 0, picked);
+
+  const seqs = readingBooks.map(b => Number(b.orderSeq) || 0).sort((a, b) => sortOrder === 'asc' ? a - b : b - a);
+  const uniqueSeqs = new Set(seqs);
+  if (uniqueSeqs.size !== seqs.length) {
+    const base = Math.max(...seqs, 0) + readingBooks.length;
+    reordered.forEach((b, i) => { b.orderSeq = sortOrder === 'asc' ? (i + 1) : (base - i); });
+  } else {
+    reordered.forEach((b, i) => { b.orderSeq = seqs[i]; });
+  }
+  saveState();
+  renderHome();
+}
+
 function renderHome() {
-  const canDrag = !searchQuery;
-  const baseBooks = state.books
-    .filter(b => getBookStatus(b) !== 'done')
-    .filter(b => !searchQuery || [b.title, b.author, b.publisher].some(v => String(v || '').toLowerCase().includes(searchQuery)))
+  const y = homeCalDate.getFullYear();
+  const m = homeCalDate.getMonth();
+  const label = document.getElementById('homeCalMonthLabel');
+  if (label) label.textContent = `${y}년 ${m + 1}월`;
+  const calWrap = document.getElementById('homeCalendarWrap');
+  if (calWrap) {
+    calWrap.innerHTML = renderHomeCalendar(y, m);
+    calWrap.querySelectorAll('[data-detail-book]').forEach(el => {
+      el.onclick = () => openBookDetailModal(el.dataset.detailBook);
+    });
+  }
+
+  const readingBooks = state.books
+    .filter(b => getBookStatus(b) === 'reading')
     .sort(compareByInputOrder);
 
-  const readingBooks = baseBooks.filter(b => getBookStatus(b) === 'reading');
-  const wishlistBooks = baseBooks.filter(b => getBookStatus(b) === 'wishlist');
-  const pausedBooks = baseBooks.filter(b => getBookStatus(b) === 'paused');
+  const orderBar = document.getElementById('homeOrderBar');
+  const toggleBtn = document.getElementById('homeOrderToggleBtn');
+  if (orderBar) orderBar.style.display = readingBooks.length > 1 ? 'flex' : 'none';
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('active', homeOrderMode);
+    toggleBtn.innerHTML = homeOrderMode ? CHECK_SVG : ORDER_SVG;
+    toggleBtn.title = homeOrderMode ? '완료' : '순서 변경';
+    toggleBtn.setAttribute('aria-label', homeOrderMode ? '완료' : '순서 변경');
+  }
+  if (readingBooks.length <= 1 && homeOrderMode) homeOrderMode = false;
 
+  const listEl = document.getElementById('homeReadingList');
+  if (!homeOrderMode) {
+    renderBookRows(listEl, readingBooks, '읽는 중인 책이 없어요.', false, 'thumb');
+    return;
+  }
+
+  listEl.classList.remove('compact-list');
+  listEl.classList.add('book-list', 'thumb-grid');
+  if (!readingBooks.length) {
+    listEl.innerHTML = '<div class="empty-msg">읽는 중인 책이 없어요.</div>';
+    return;
+  }
+  listEl.innerHTML = readingBooks.map((b, idx) => {
+    const cover = resolveCoverUrl(b.coverUrl);
+    return `
+      <div class="thumb-card order-editing" title="${esc(b.title)}">
+        <span class="thumb-order-badge">${idx + 1}</span>
+        ${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" loading="lazy">` : `<div class="thumb-fallback">${esc(b.title)}</div>`}
+        <div class="thumb-order-controls">
+          <button type="button" class="thumb-move-btn" data-move-id="${esc(b.id)}" data-move-delta="-1" ${idx === 0 ? 'disabled' : ''} aria-label="앞으로 이동">◀</button>
+          <button type="button" class="thumb-move-btn" data-move-id="${esc(b.id)}" data-move-delta="1" ${idx === readingBooks.length - 1 ? 'disabled' : ''} aria-label="뒤로 이동">▶</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  listEl.querySelectorAll('.thumb-card img').forEach(img => {
+    img.addEventListener('error', () => {
+      const card = img.closest('.thumb-card');
+      if (!card) return;
+      const fallback = document.createElement('div');
+      fallback.className = 'thumb-fallback';
+      fallback.textContent = img.alt || '';
+      img.replaceWith(fallback);
+    }, { once: true });
+  });
+  listEl.querySelectorAll('.thumb-move-btn').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      moveHomeReadingBook(btn.dataset.moveId, Number(btn.dataset.moveDelta));
+    };
+  });
+}
+
+function compareSearchBooks(a, b) {
+  const pa = getBookStatus(a) === 'paused' ? 1 : 0;
+  const pb = getBookStatus(b) === 'paused' ? 1 : 0;
+  if (pa !== pb) return pa - pb;
+  if (searchSortMode === 'title_asc') {
+    return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
+  }
+  if (searchSortMode === 'order_asc' || searchSortMode === 'order_desc') {
+    const sa = Number(a.orderSeq) || 0;
+    const sb = Number(b.orderSeq) || 0;
+    if (sa !== sb) return searchSortMode === 'order_asc' ? sa - sb : sb - sa;
+    return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+  }
+  const [field, dir] = searchSortMode.split('_');
+  const mul = dir === 'asc' ? 1 : -1;
+  const key = field === 'start' ? 'startDate' : 'endDate';
+  const ka = getDateSortKey(a[key]);
+  const kb = getDateSortKey(b[key]);
+  if (ka !== kb) return mul * ka.localeCompare(kb);
+  return getDateSortKey(b.endDate).localeCompare(getDateSortKey(a.endDate));
+}
+
+function openBookDetailModal(bookId) {
+  const b = state.books.find(x => x.id === bookId);
+  if (!b) return;
+  const status = getBookStatus(b);
+  const statusMap = { reading: '읽는 중', wishlist: '읽고 싶음', done: '완독', paused: '중단' };
+  const statusLabel = statusMap[status] || '기타';
+  const cover = resolveCoverUrl(b.coverUrl);
+  const linkUrl = getBookLinkUrl(b);
+  const canPause = !b.endDate && (Boolean(b.startDate || b.startUnknown) || Boolean(b.paused));
+
+  const primaryActionBtn = status === 'wishlist'
+    ? `<button type="button" class="icon-btn start" id="detailStartBtn" aria-label="읽기 시작" title="읽기 시작">${PLAY_SVG}</button>`
+    : (!b.endDate ? `<button type="button" class="icon-btn end" id="detailEndBtn" aria-label="완독" title="완독">${CHECK_SVG}</button>` : '');
+
+  openModal(`
+    <div class="modal-head">
+      <strong class="modal-title">${esc(b.title)}</strong>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="닫기">${CLOSE_SVG}</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div class="book-cover" style="flex-shrink:0;height:96px">
+        ${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}">` : BOOK_PLACEHOLDER_SVG}
+      </div>
+      <dl class="detail-kv" style="margin-top:0;flex:1">
+        <dt>상태</dt><dd>${statusLabel}</dd>
+        <dt>저자</dt><dd>${esc(b.author || '저자 미상')}</dd>
+        <dt>출판사</dt><dd>${esc(b.publisher || '출판사 미상')}</dd>
+        <dt>페이지</dt><dd>${b.pages ? `${Number(b.pages)}p` : '미입력'}</dd>
+        <dt>기간</dt><dd>${formatPopupPeriodHtml(b)}</dd>
+      </dl>
+    </div>
+    ${b.memo ? `<div style="margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;white-space:pre-wrap">${esc(b.memo)}</div>` : ''}
+    <div class="modal-footer">
+      <div class="modal-footer-right">
+        ${linkUrl ? `<a class="icon-btn" href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="URL 열기" title="URL 열기">${LINK_SVG}</a>` : ''}
+        ${canPause ? `<button type="button" class="icon-btn pause ${b.paused ? 'active' : ''}" id="detailPauseBtn" aria-label="중단" title="중단">${PAUSE_SVG}</button>` : ''}
+        ${primaryActionBtn}
+        <button type="button" class="icon-btn" id="detailEditBtn" aria-label="수정" title="수정">${EDIT_SVG}</button>
+        <button type="button" class="icon-btn del" id="detailDelBtn" aria-label="삭제" title="삭제">${TRASH_SVG}</button>
+      </div>
+    </div>
+  `);
+
+  const startBtn = document.getElementById('detailStartBtn');
+  if (startBtn) {
+    startBtn.onclick = () => {
+      b.startDate = todayStr();
+      b.startUnknown = false;
+      b.paused = false;
+      saveState(); closeModal(); renderAll();
+      toast('오늘 날짜로 독서를 시작했어요.');
+    };
+  }
+  const pauseBtn = document.getElementById('detailPauseBtn');
+  if (pauseBtn) {
+    pauseBtn.onclick = () => {
+      b.paused = !b.paused;
+      if (b.paused && !b.startDate) b.startDate = todayStr();
+      saveState(); closeModal(); renderAll();
+      toast(b.paused ? '중단 목록으로 옮겼어요.' : '중단을 해제했어요.');
+    };
+  }
+  const endBtn = document.getElementById('detailEndBtn');
+  if (endBtn) {
+    endBtn.onclick = () => {
+      b.paused = false;
+      if (!b.startDate) b.startDate = todayStr();
+      b.endDate = todayStr();
+      saveState(); closeModal(); renderAll();
+      toast('완독 처리되어 통계로 옮겼어요.');
+    };
+  }
+  document.getElementById('detailEditBtn').onclick = () => { closeModal(); openBookModal(b.id); };
+  document.getElementById('detailDelBtn').onclick = () => {
+    if (!confirm('이 책 기록을 삭제할까요?')) return;
+    state.books = state.books.filter(x => x.id !== b.id);
+    saveState(); closeModal(); renderAll(); toast('삭제했어요.');
+  };
+}
+
+function renderSearch() {
+  const canDrag = !searchQuery && (searchSortMode === 'order_desc' || searchSortMode === 'order_asc') && searchViewMode !== 'thumb';
+  const filtered = state.books
+    .filter(b => !searchQuery || [b.title, b.author, b.publisher].some(v => String(v || '').toLowerCase().includes(searchQuery)))
+    .sort(compareSearchBooks);
+
+  const readingBooks = filtered.filter(b => getBookStatus(b) === 'reading');
+  const wishlistBooks = filtered.filter(b => getBookStatus(b) === 'wishlist');
+  const doneBooks = filtered.filter(b => getBookStatus(b) === 'done');
+  const pausedBooks = filtered.filter(b => getBookStatus(b) === 'paused');
+
+  document.getElementById('allCountLabel').textContent = `${filtered.length}권`;
   document.getElementById('readingCountLabel').textContent = `${readingBooks.length}권`;
   document.getElementById('wishlistCountLabel').textContent = `${wishlistBooks.length}권`;
+  document.getElementById('doneCountLabel').textContent = `${doneBooks.length}권`;
   document.getElementById('pausedCountLabel').textContent = `${pausedBooks.length}권`;
 
-  document.getElementById('readingSection').style.display = (homeFilter === 'all' || homeFilter === 'reading') ? '' : 'none';
-  document.getElementById('wishlistSection').style.display = (homeFilter === 'all' || homeFilter === 'wishlist') ? '' : 'none';
-  document.getElementById('pausedSection').style.display = (homeFilter === 'all' || homeFilter === 'paused') ? '' : 'none';
+  const show = key => homeFilter === 'all' || homeFilter === key;
+  document.getElementById('acc-all').style.display = homeFilter === 'all' ? '' : 'none';
+  document.getElementById('acc-reading').style.display = show('reading') ? '' : 'none';
+  document.getElementById('acc-wishlist').style.display = show('wishlist') ? '' : 'none';
+  document.getElementById('acc-done').style.display = show('done') ? '' : 'none';
+  document.getElementById('acc-paused').style.display = show('paused') ? '' : 'none';
 
-  renderBookRows(document.getElementById('readingList'), readingBooks, '읽는 중인 책이 없어요.', canDrag);
-  renderBookRows(document.getElementById('wishlistList'), wishlistBooks, '읽고 싶은 책이 없어요.', canDrag);
-  renderBookRows(document.getElementById('pausedList'), pausedBooks, '중단한 책이 없어요.', canDrag);
+  Object.entries(accCollapsed).forEach(([k, isCol]) => {
+    const sec = document.getElementById(`acc-${k}`);
+    if (sec) sec.classList.toggle('collapsed', isCol);
+  });
+
+  const cycleBtn = document.getElementById('searchViewCycleBtn');
+  if (cycleBtn) {
+    const map = {
+      card: { icon: CARD_VIEW_SVG, label: '기본형' },
+      list: { icon: LIST_VIEW_SVG, label: '축약형' },
+      thumb: { icon: THUMB_VIEW_SVG, label: '표지형' }
+    };
+    const cur = map[searchViewMode] || map.card;
+    cycleBtn.innerHTML = cur.icon;
+    cycleBtn.title = `보기: ${cur.label} (클릭해서 변경)`;
+    cycleBtn.setAttribute('aria-label', `보기: ${cur.label}`);
+  }
+
+  renderBookRows(document.getElementById('allList'), filtered, '등록된 책이 없어요.', false, searchViewMode);
+  renderBookRows(document.getElementById('readingList'), readingBooks, '읽는 중인 책이 없어요.', canDrag, searchViewMode);
+  renderBookRows(document.getElementById('wishlistList'), wishlistBooks, '읽고 싶음 목록이 비어 있어요.', false, searchViewMode);
+  renderBookRows(document.getElementById('doneList'), doneBooks, '완독한 책이 없어요.', false, searchViewMode);
+  renderBookRows(document.getElementById('pausedList'), pausedBooks, '중단한 책이 없어요.', false, searchViewMode);
 }
 
 function cleanYes24Author(rawAuthor) {
@@ -1029,15 +1645,19 @@ function getRankedAuthors(books) {
     counts.set(name, (counts.get(name) || 0) + 1);
   });
   const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const grouped = [];
   let currentRank = 0;
   let prevCount = null;
-  return entries.map(([name, cnt], idx) => {
+  entries.forEach(([name, cnt], idx) => {
     if (cnt !== prevCount) {
       currentRank = idx + 1;
       prevCount = cnt;
+      grouped.push({ rank: currentRank, names: [name], cnt });
+    } else {
+      grouped[grouped.length - 1].names.push(name);
     }
-    return { rank: currentRank, name, cnt };
   });
+  return grouped;
 }
 
 async function searchYes24Books(query, { page = 1, pageSize = 20 } = {}) {
@@ -1339,472 +1959,111 @@ function openBookModal(bookId = null, initialQuery = '') {
   };
 }
 
-function renderTimeBlocksCalendar(y, m) {
-  const firstOfMonth = new Date(y, m, 1, 12, 0, 0);
-  const lastOfMonth = new Date(y, m + 1, 0, 12, 0, 0);
-  const gridStart = addDays(firstOfMonth, -firstOfMonth.getDay());
-  const daysToEnd = 6 - lastOfMonth.getDay();
-  const gridEnd = addDays(lastOfMonth, daysToEnd);
-  const totalDays = Math.round((gridEnd - gridStart) / 86400000) + 1;
-  const weeksCount = Math.ceil(totalDays / 7);
-  const todayIso = todayStr();
-
-const booksWithPeriod = state.books
-  .filter(b => !b.paused)
-  .map((b, idx) => {
-    const sNorm = normalizePartialDate(b.startDate);
-    const eNorm = normalizePartialDate(b.endDate);
-    const hasEnd = Boolean(eNorm);
-    if (hasEnd && !isFullIsoDate(eNorm)) return null;
-
-    const calStartIso = getCalendarStartIso(sNorm, todayIso);
-    if (!calStartIso && !hasEnd) return null;
-
-    const startIso = calStartIso || eNorm;
-    const endIso = hasEnd ? eNorm : todayIso;
-    const bg = getDefaultBookColor(b, idx);
-    return {
-      id: b.id,
-      title: b.title,
-      bg,
-      fg: getContrastTextColor(bg),
-      start: parseIsoDate(startIso),
-      end: parseIsoDate(endIso)
-    };
-  })
-  .filter(b => b && b.end >= b.start);
-
-  const dows = ['일', '월', '화', '수', '목', '금', '토'];
-  const dowHtml = dows.map((d, i) => `<div class="tb-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
-
-  let weeksHtml = '';
-  for (let w = 0; w < weeksCount; w++) {
-    const wStart = addDays(gridStart, w * 7);
-    const wEnd = addDays(wStart, 6);
-
-    const colsHtml = Array.from({ length: 7 }, (_, c) => {
-      const d = addDays(wStart, c);
-      const iso = toIsoDate(d);
-      const outside = d.getMonth() !== m;
-      const isToday = iso === todayIso;
-      return `<div class="tb-day-col ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}"><span class="tb-day-num">${d.getDate()}</span></div>`;
-    }).join('');
-
-    const segs = booksWithPeriod
-      .filter(b => b.start <= wEnd && b.end >= wStart)
-      .map(b => {
-        const sIdx = Math.max(0, Math.round((b.start - wStart) / 86400000));
-        const eIdx = Math.min(6, Math.round((b.end - wStart) / 86400000));
-        return {
-          id: b.id, title: b.title, bg: b.bg, fg: b.fg, sIdx, eIdx,
-          contLeft: b.start < wStart, contRight: b.end > wEnd
-        };
-      })
-      .sort((a, b) => a.sIdx - b.sIdx || b.eIdx - a.eIdx);
-
-    const lanes = Array.from({ length: MAX_WEEK_LANES }, () => []);
-    const laneEnd = Array(MAX_WEEK_LANES).fill(-1);
-    let overflow = 0;
-
-    segs.forEach(seg => {
-      let placed = false;
-      for (let i = 0; i < MAX_WEEK_LANES; i++) {
-        if (seg.sIdx > laneEnd[i]) {
-          lanes[i].push(seg);
-          laneEnd[i] = seg.eIdx;
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) overflow++;
-    });
-
-    const lanesHtml = lanes.map(items => {
-      const bars = items.map(it => {
-        const leftPct = (it.sIdx / 7) * 100;
-        const widthPct = ((it.eIdx - it.sIdx + 1) / 7) * 100;
-        const cls = [
-          'tb-bar',
-          it.contLeft ? 'cont-left' : '',
-          it.contRight ? 'cont-right' : ''
-        ].filter(Boolean).join(' ');
-        return `<div class="${cls}" data-edit-book="${esc(it.id)}" style="left:calc(${leftPct}% + 1px);width:calc(${widthPct}% - 2px);background:${esc(it.bg)};color:${esc(it.fg)}" title="${esc(it.title)}">${esc(it.title)}</div>`;
-      }).join('');
-      return `<div class="tb-lane">${bars}</div>`;
-    }).join('');
-
-    weeksHtml += `
-      <div class="tb-week">
-        <div class="tb-day-cols">${colsHtml}</div>
-        <div class="tb-bars">
-          ${lanesHtml}
-          ${overflow ? `<div class="tb-more">+${overflow}권</div>` : ''}
-        </div>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="tb-calendar">
-      <div class="tb-dow-row">${dowHtml}</div>
-      ${weeksHtml}
-    </div>
-  `;
-}
-
-function renderFinishedList(books, emptyText, slideClass = '') {
-  if (!books.length) return `<div class="empty-msg">${emptyText}</div>`;
-  const compactCls = statsViewMode === 'list' ? ' compact-list' : '';
-  const rowsHtml = `<div class="book-list${compactCls}">` + books.map(b => {
-    const periodText = formatReadingPeriodText(b);
-    const pageText = b.pages ? `p${Number(b.pages)}` : '페이지 미입력';
-    const linkUrl = getBookLinkUrl(b);
-    return `
-      <article class="book-row" data-id="${esc(b.id)}">
-        <div class="book-cover">
-          ${resolveCoverUrl(b.coverUrl) ? `<img src="${esc(resolveCoverUrl(b.coverUrl))}" alt="${esc(b.title)}" loading="lazy">` : BOOK_PLACEHOLDER_SVG}
-        </div>
-        <div class="book-body">
-          <div class="book-title" data-edit-book="${esc(b.id)}">${esc(b.title)}</div>
-          <div class="book-info-sub">
-            <div class="book-meta">${esc(b.author || '저자 미상')} · ${esc(b.publisher || '출판사 미상')} · ${pageText}</div>
-            <div class="book-period">${esc(periodText)}</div>
-          </div>
-          <div class="book-actions">
-            ${linkUrl ? `<a class="icon-btn" href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" aria-label="URL 열기" title="URL 열기">${LINK_SVG}</a>` : ''}
-            <button type="button" class="icon-btn" data-edit-book="${esc(b.id)}" aria-label="수정" title="수정">${EDIT_SVG}</button>
-            <button type="button" class="icon-btn del" data-del-book="${esc(b.id)}" aria-label="삭제" title="삭제">${TRASH_SVG}</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('') + `</div>`;
-  return slideClass ? `<div class="slide-list ${slideClass}">${rowsHtml}</div>` : rowsHtml;
-}
-
-function getViewToggleButtonHtml() {
-  const isList = statsViewMode === 'list';
-  return `<button type="button" class="view-toggle-btn" data-toggle-view aria-label="${isList ? '현재 형태로 보기' : '리스트형 보기'}" title="${isList ? '현재 형태로 보기' : '리스트형 보기'}">${isList ? CARD_VIEW_SVG : LIST_VIEW_SVG}</button>`;
-}
-
-function bindStatsActions(wrap) {
-  wrap.querySelectorAll('.book-cover img').forEach(img => {
-    img.addEventListener('error', () => {
-      const box = img.parentElement;
-      if (box) box.innerHTML = BOOK_PLACEHOLDER_SVG;
-    }, { once: true });
-  });
-  wrap.querySelectorAll('[data-edit-book]').forEach(el => {
-    el.onclick = () => openBookModal(el.dataset.editBook);
-  });
-  wrap.querySelectorAll('[data-del-book]').forEach(btn => {
-    btn.onclick = () => {
-      if (!confirm('이 책 기록을 삭제할까요?')) return;
-      state.books = state.books.filter(x => x.id !== btn.dataset.delBook);
-      saveState(); renderAll(); toast('삭제했어요.');
-    };
-  });
-  wrap.querySelectorAll('[data-toggle-view]').forEach(btn => {
-    btn.onclick = () => {
-      statsViewMode = statsViewMode === 'list' ? 'card' : 'list';
-      renderStats();
-    };
-  });
-}
-
-function sortDoneBooks(books, field, dir) {
-  const arr = [...books];
-  const mul = dir === 'asc' ? 1 : -1;
-  if (field === 'title') {
-    return arr.sort((a, b) => mul * String(a.title || '').localeCompare(String(b.title || ''), 'ko'));
-  }
-  const key = field === 'start' ? 'startDate' : 'endDate';
-  return arr.sort((a, b) => {
-    const ka = getDateSortKey(a[key]);
-    const kb = getDateSortKey(b[key]);
-    if (ka !== kb) return mul * ka.localeCompare(kb);
-    return getDateSortKey(b.endDate).localeCompare(getDateSortKey(a.endDate));
-  });
-}
-
-function getAllFilteredDoneBooks() {
-  const now = new Date();
-  let startCutoff = '';
-  let endCutoff = '';
-
-  if (allRangeFilter === '3m') {
-    startCutoff = toIsoDate(new Date(now.getFullYear(), now.getMonth() - 3, now.getDate(), 12, 0, 0));
-  } else if (allRangeFilter === '6m') {
-    startCutoff = toIsoDate(new Date(now.getFullYear(), now.getMonth() - 6, now.getDate(), 12, 0, 0));
-  } else if (allRangeFilter === 'custom') {
-    startCutoff = allCustomStart || '';
-    endCutoff = allCustomEnd || '';
-  }
-
-  const filtered = state.books
-    .filter(b => Boolean(normalizePartialDate(b.endDate)))
-    .filter(b => {
-      const eNorm = normalizePartialDate(b.endDate);
-      if (!startCutoff && !endCutoff) return true;
-      const eKey = getDateSortKey(eNorm);
-      if (startCutoff && eKey < startCutoff) return false;
-      if (endCutoff && eNorm > endCutoff) return false;
-      return true;
-    })
-    .filter(b => !allSearchQuery || [b.title, b.author, b.publisher].some(v => String(v || '').toLowerCase().includes(allSearchQuery)));
-
-  const [field, dir] = allSortMode.split('_');
-  return sortDoneBooks(filtered, field, dir);
-}
-
-function renderAllStatsBody() {
-  const body = document.getElementById('allStatsBody');
-  if (!body) return;
+function renderStats() {
+  const wrap = document.getElementById('statsContent');
   const allDone = state.books.filter(b => Boolean(normalizePartialDate(b.endDate)));
-  const filteredDone = getAllFilteredDoneBooks();
-  const durations = filteredDone.map(b => diffDaysInclusive(b.startDate, b.endDate)).filter(Boolean);
-  const avgDays = durations.length ? (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1) : '-';
 
-  const popoverHtml = (allRangeFilter === 'custom' && customPopoverOpen) ? `
-    <div class="custom-range-popover" id="allCustomRangePopover">
-      <input type="date" id="allCustomStartInput" value="${esc(allCustomStart)}" aria-label="조회 시작일">
-      <span>~</span>
-      <input type="date" id="allCustomEndInput" value="${esc(allCustomEnd)}" aria-label="조회 종료일">
-      <button type="button" class="pill-btn" id="allCustomCloseBtn" style="height:30px;padding:0 9px">확인</button>
-    </div>
-  ` : '';
+  const yearSet = new Set([new Date().getFullYear(), statsYear]);
+  allDone.forEach(b => {
+    const norm = normalizePartialDate(b.endDate);
+    const y = Number(norm.slice(0, 4));
+    if (y) yearSet.add(y);
+  });
+  const years = [...yearSet].sort((a, b) => b - a);
+  if (!years.includes(statsYear)) statsYear = years[0] || new Date().getFullYear();
 
-  const rangeBtnHtml = allRangeFilter === 'custom'
-    ? `<button type="button" class="sort-btn ${customPopoverOpen ? 'active' : ''}" id="allCustomRangeBtn">기간</button>`
-    : '';
+  const totalDoneCount = allDone.length;
+  const yearBuckets = new Map();
+  allDone.forEach(b => {
+    const y = Number(normalizePartialDate(b.endDate).slice(0, 4));
+    if (y) yearBuckets.set(y, (yearBuckets.get(y) || 0) + 1);
+  });
+  const avgDoneCount = yearBuckets.size
+    ? (totalDoneCount / yearBuckets.size).toFixed(1)
+    : '0.0';
+
+  const yRaw = allDone.filter(b => {
+    const norm = normalizePartialDate(b.endDate);
+    return norm.startsWith(`${statsYear}-`) || norm === String(statsYear);
+  });
+  const goal = getGoalForYear(statsYear);
+  const pct = Math.min(100, Math.round((yRaw.length / Math.max(1, goal)) * 100));
+
+  const monthCards = Array.from({ length: 12 }, (_, idx) => {
+    const mp = `${statsYear}-${String(idx + 1).padStart(2, '0')}`;
+    const cnt = yRaw.filter(b => normalizePartialDate(b.endDate).startsWith(mp)).length;
+    return `<div class="month-card"><small>${idx + 1}월</small><strong>${cnt}</strong></div>`;
+  }).join('');
 
   const rankedAuthors = getRankedAuthors(allDone);
-  const visibleAuthors = authorRankExpanded ? rankedAuthors : rankedAuthors.slice(0, 5);
-  const hasMoreAuthors = rankedAuthors.length > 5;
-  const authorRankHtml = `
+  const top5Authors = rankedAuthors.filter(a => a.rank <= 5);
+  const visibleAuthors = authorRankExpanded ? rankedAuthors : top5Authors;
+  const hasMoreAuthors = rankedAuthors.length > top5Authors.length;
+
+  const formatAuthorNames = names => names.map((n, i) => {
+    const suffix = i < names.length - 1 ? ',' : '';
+    return `<span class="author-name-item">${esc(n)}${suffix}</span>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="stat-card-box">
+      <div class="stat-metric-row">
+        <span class="stat-label">총 완독</span>
+        <span class="stat-val"><span class="stat-num">${totalDoneCount}</span><span class="stat-label">권</span></span>
+      </div>
+      <hr class="stat-divider">
+      <div class="stat-metric-row">
+        <span class="stat-label">평균 완독</span>
+        <span class="stat-val"><span class="stat-num">${avgDoneCount}</span><span class="stat-label">권</span></span>
+      </div>
+    </div>
+
+    <div class="stat-card-box">
+      <div class="stat-year-bar" style="margin-top:0;margin-bottom:6px">
+        <select class="stat-year-select-title" id="statYearSelect" aria-label="연도 선택">
+          ${years.map(y => `<option value="${y}" ${y === statsYear ? 'selected' : ''}>${y}년</option>`).join('')}
+        </select>
+        <div class="stat-year-controls">
+          <button type="button" class="mini-btn" id="statYearPrev" aria-label="이전 연도">${PREV_SVG}</button>
+          <button type="button" class="mini-btn" id="statYearNext" aria-label="다음 연도">${NEXT_SVG}</button>
+        </div>
+      </div>
+
+      <hr class="stat-divider">
+      <div class="stat-metric-row">
+        <span class="stat-label">완독</span>
+        <span class="stat-val"><span class="stat-num">${yRaw.length}</span><span class="stat-label">권</span></span>
+      </div>
+
+      <hr class="stat-divider">
+      <div class="stat-metric-row">
+        <span class="stat-label">목표</span>
+        <span class="stat-val"><span class="stat-num">${yRaw.length}/${goal}</span><span class="stat-label">권</span><span class="stat-pct">(${pct}%)</span></span>
+      </div>
+      <div class="goal-progress-track"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
+
+      <hr class="stat-divider">
+      <div class="year-grid" style="margin-top:4px;margin-bottom:0;border-bottom:none;padding-bottom:0">${monthCards}</div>
+    </div>
+
     <div class="author-rank-card">
       <div class="author-rank-head">
         <span class="author-rank-title">작가 랭킹</span>
         ${hasMoreAuthors ? `<button type="button" class="author-more-btn" id="toggleAuthorRankBtn">${authorRankExpanded ? '접기' : '더 보기'}</button>` : ''}
       </div>
       ${visibleAuthors.length
-        ? `<ul class="author-rank-list">${visibleAuthors.map(a => `<li><span class="rank-no">${a.rank}</span><span>${esc(a.name)}</span><span class="rank-cnt">${a.cnt}권</span></li>`).join('')}</ul>`
+        ? `<ul class="author-rank-list">${visibleAuthors.map(a => `<li><span class="rank-no">${a.rank}</span><span class="author-rank-names">${formatAuthorNames(a.names)}</span><span class="rank-cnt">${a.cnt}권</span></li>`).join('')}</ul>`
         : `<div style="font-size:11.5px;color:var(--muted)">집계할 작가 기록이 없어요.</div>`}
     </div>
   `;
 
-  body.innerHTML = `
-    <div class="summary-inline">
-      <span class="stat-label">총 완독</span><span class="stat-num">${filteredDone.length}<span class="stat-label">권</span></span>
-      <span class="stat-sep">·</span>
-      <span class="stat-label">평균 완독</span><span class="stat-num">${avgDays === '-' ? '-' : `${avgDays}`}<span class="stat-label">${avgDays === '-' ? '' : '일'}</span></span>
-    </div>
-    ${authorRankHtml}
-    <div class="stat-toolbar">
-      <select class="stat-select" id="allSortSelect" aria-label="정렬 기준">
-        <option value="end_desc" ${allSortMode === 'end_desc' ? 'selected' : ''}>완독일 최신순</option>
-        <option value="end_asc" ${allSortMode === 'end_asc' ? 'selected' : ''}>완독일 과거순</option>
-        <option value="start_desc" ${allSortMode === 'start_desc' ? 'selected' : ''}>시작일 최신순</option>
-        <option value="start_asc" ${allSortMode === 'start_asc' ? 'selected' : ''}>시작일 과거순</option>
-        <option value="title_asc" ${allSortMode === 'title_asc' ? 'selected' : ''}>가나다순</option>
-      </select>
-      <select class="stat-select" id="allRangeSelect" aria-label="기간별 필터">
-        <option value="all" ${allRangeFilter === 'all' ? 'selected' : ''}>전체</option>
-        <option value="3m" ${allRangeFilter === '3m' ? 'selected' : ''}>최근 3개월</option>
-        <option value="6m" ${allRangeFilter === '6m' ? 'selected' : ''}>최근 6개월</option>
-        <option value="custom" ${allRangeFilter === 'custom' ? 'selected' : ''}>조회 기간 설정</option>
-      </select>
-      ${rangeBtnHtml}
-      ${getViewToggleButtonHtml()}
-      ${popoverHtml}
-    </div>
-    ${renderFinishedList(filteredDone, allSearchQuery ? '검색 결과가 없어요.' : '해당 기간에 완독 기록이 없어요.', 'all-slide')}
-  `;
-
+  document.getElementById('statYearPrev').onclick = () => { statsYear -= 1; renderStats(); };
+  document.getElementById('statYearNext').onclick = () => { statsYear += 1; renderStats(); };
+  document.getElementById('statYearSelect').onchange = e => { statsYear = Number(e.target.value); renderStats(); };
   const moreBtn = document.getElementById('toggleAuthorRankBtn');
   if (moreBtn) {
-    moreBtn.onclick = () => {
-      authorRankExpanded = !authorRankExpanded;
-      renderAllStatsBody();
-    };
+    moreBtn.onclick = () => { authorRankExpanded = !authorRankExpanded; renderStats(); };
   }
-
-  const sortSelect = document.getElementById('allSortSelect');
-  if (sortSelect) {
-    sortSelect.onchange = e => {
-      allSortMode = e.target.value;
-      renderAllStatsBody();
-    };
-  }
-
-  const rangeSelect = document.getElementById('allRangeSelect');
-  if (rangeSelect) {
-    rangeSelect.onchange = e => {
-      allRangeFilter = e.target.value;
-      if (allRangeFilter === 'custom') {
-        if (!allCustomStart && !allCustomEnd) {
-          const now = new Date();
-          allCustomEnd = toIsoDate(now);
-          allCustomStart = toIsoDate(new Date(now.getFullYear(), now.getMonth() - 1, now.getDate(), 12, 0, 0));
-        }
-        customPopoverOpen = true;
-      } else {
-        customPopoverOpen = false;
-      }
-      renderAllStatsBody();
-    };
-  }
-
-  const customRangeBtn = document.getElementById('allCustomRangeBtn');
-  if (customRangeBtn) {
-    customRangeBtn.onclick = e => {
-      e.stopPropagation();
-      customPopoverOpen = !customPopoverOpen;
-      renderAllStatsBody();
-    };
-  }
-
-  const sInput = document.getElementById('allCustomStartInput');
-  const eInput = document.getElementById('allCustomEndInput');
-  const closePopBtn = document.getElementById('allCustomCloseBtn');
-  const commitCustomDates = () => {
-    const nextStart = sInput ? sInput.value : allCustomStart;
-    const nextEnd = eInput ? eInput.value : allCustomEnd;
-    if (nextStart !== allCustomStart || nextEnd !== allCustomEnd) {
-      allCustomStart = nextStart;
-      allCustomEnd = nextEnd;
-      renderAllStatsBody();
-    }
-  };
-  if (sInput) sInput.onblur = commitCustomDates;
-  if (eInput) eInput.onblur = commitCustomDates;
-  if (closePopBtn) {
-    closePopBtn.onclick = e => {
-      e.stopPropagation();
-      if (sInput) allCustomStart = sInput.value;
-      if (eInput) allCustomEnd = eInput.value;
-      customPopoverOpen = false;
-      renderAllStatsBody();
-    };
-  }
-
-  bindStatsActions(body);
-}
-
-function renderStats() {
-  const wrap = document.getElementById('statsContent');
-  const y = refDate.getFullYear();
-  const m = refDate.getMonth();
-  const doneBooks = state.books.filter(b => Boolean(normalizePartialDate(b.endDate)));
-
-  if (statsPeriod === 'month') {
-    const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
-    const mDone = doneBooks.filter(b => normalizePartialDate(b.endDate).startsWith(prefix));
-    const readingCnt = state.books.filter(b => getBookStatus(b) === 'reading').length;
-
-    wrap.innerHTML = `
-      <div class="stat-head">
-        <div class="stat-title">${y}년 ${m + 1}월</div>
-        <div class="nav-pair">
-          <button type="button" class="today-btn" id="mToday">오늘</button>
-          <button type="button" class="mini-btn" id="mPrev" aria-label="이전 달">${PREV_SVG}</button>
-          <button type="button" class="mini-btn" id="mNext" aria-label="다음 달">${NEXT_SVG}</button>
-        </div>
-      </div>
-      <div class="summary-inline">
-        <span class="stat-label">완독</span><span class="stat-num">${mDone.length}<span class="stat-label">권</span></span>
-        <span class="stat-sep">·</span>
-        <span class="stat-label">읽는 중</span><span class="stat-num">${readingCnt}<span class="stat-label">권</span></span>
-      </div>
-      ${renderTimeBlocksCalendar(y, m)}
-    `;
-    document.getElementById('mToday').onclick = () => { refDate = new Date(); renderStats(); };
-    document.getElementById('mPrev').onclick = () => { refDate.setMonth(refDate.getMonth() - 1); renderStats(); };
-    document.getElementById('mNext').onclick = () => { refDate.setMonth(refDate.getMonth() + 1); renderStats(); };
-    bindStatsActions(wrap);
-    return;
-  }
-
-  if (statsPeriod === 'year') {
-    const yRaw = state.books.filter(b => {
-      const endNorm = normalizePartialDate(b.endDate);
-      if (!endNorm) return false;
-      return endNorm.startsWith(`${y}-`) || endNorm === String(y);
-    });
-    const [yField, yDir] = yearSortMode.split('_');
-    const yDone = sortDoneBooks(yRaw, yField, yDir);
-    const goal = getGoalForYear(y);
-    const pct = Math.min(100, Math.round((yDone.length / Math.max(1, goal)) * 100));
-    const cards = Array.from({ length: 12 }, (_, idx) => {
-      const mp = `${y}-${String(idx + 1).padStart(2, '0')}`;
-      const cnt = yRaw.filter(b => normalizePartialDate(b.endDate).startsWith(mp)).length;
-      return `<div class="month-card"><small>${idx + 1}월</small><strong>${cnt}</strong></div>`;
-    }).join('');
-    wrap.innerHTML = `
-      <div class="stat-head">
-        <div class="stat-title">${y}년</div>
-        <div class="nav-pair">
-          <button type="button" class="today-btn" id="yToday">오늘</button>
-          <button type="button" class="mini-btn" id="yPrev" aria-label="이전 해">${PREV_SVG}</button>
-          <button type="button" class="mini-btn" id="yNext" aria-label="다음 해">${NEXT_SVG}</button>
-        </div>
-      </div>
-      <div class="summary-inline">
-        <span class="stat-label">완독</span><span class="stat-num">${yDone.length}<span class="stat-label">권</span></span>
-        <span class="stat-sep">·</span>
-        <span class="stat-label">연간 목표</span><span class="stat-num">${yDone.length}/${goal}<span class="stat-label">권</span></span>
-        <span class="stat-pct">(${pct}%)</span>
-      </div>
-      <div class="year-grid">${cards}</div>
-      <div class="stat-toolbar">
-        <select class="stat-select" id="yearSortSelect" aria-label="정렬 기준">
-          <option value="end_desc" ${yearSortMode === 'end_desc' ? 'selected' : ''}>완독일 최신순</option>
-          <option value="end_asc" ${yearSortMode === 'end_asc' ? 'selected' : ''}>완독일 과거순</option>
-          <option value="start_desc" ${yearSortMode === 'start_desc' ? 'selected' : ''}>시작일 최신순</option>
-          <option value="start_asc" ${yearSortMode === 'start_asc' ? 'selected' : ''}>시작일 과거순</option>
-          <option value="title_asc" ${yearSortMode === 'title_asc' ? 'selected' : ''}>가나다순</option>
-        </select>
-        ${getViewToggleButtonHtml()}
-      </div>
-      ${renderFinishedList(yDone, `${y}년에 완독한 책이 없어요.`, 'year-slide')}
-    `;
-    document.getElementById('yToday').onclick = () => { refDate = new Date(); renderStats(); };
-    document.getElementById('yPrev').onclick = () => { refDate.setFullYear(refDate.getFullYear() - 1); renderStats(); };
-    document.getElementById('yNext').onclick = () => { refDate.setFullYear(refDate.getFullYear() + 1); renderStats(); };
-    const yearSortSelect = document.getElementById('yearSortSelect');
-    if (yearSortSelect) {
-      yearSortSelect.onchange = e => {
-        yearSortMode = e.target.value;
-        renderStats();
-      };
-    }
-    bindStatsActions(wrap);
-    return;
-  }
-
-  if (!document.getElementById('allStatsView')) {
-    wrap.innerHTML = `
-      <div id="allStatsView">
-        <div class="all-toolbar">
-          <input type="search" class="search-input" id="allSearchInput" value="${esc(allSearchQuery)}" placeholder="완독 도서 제목, 저자, 출판사 검색">
-        </div>
-        <div id="allStatsBody"></div>
-      </div>
-    `;
-
-    const allSearchInput = document.getElementById('allSearchInput');
-    allSearchInput.addEventListener('input', e => {
-      allSearchQuery = e.target.value.trim().toLowerCase();
-      renderAllStatsBody();
-    });
-  } else {
-    const allSearchInput = document.getElementById('allSearchInput');
-    if (allSearchInput && document.activeElement !== allSearchInput) {
-      allSearchInput.value = allSearchQuery;
-    }
-  }
-
-  renderAllStatsBody();
 }
 
 function downloadFile(filename, content, mime) {
@@ -1827,14 +2086,24 @@ function closeModal() { modalBackdrop.classList.remove('open'); }
 
 function renderAll() {
   syncFilterButtons();
-  syncSortButtons();
   populateGoalYearSelect();
   renderPaletteEditor();
   renderHome();
+  renderSearch();
   if (currentTab === 'stats') renderStats();
 }
 
 function bindGlobalEvents() {
+  const hcPrev = document.getElementById('homeCalPrevBtn');
+  const hcNext = document.getElementById('homeCalNextBtn');
+  if (hcPrev) hcPrev.innerHTML = PREV_SVG;
+  if (hcNext) hcNext.innerHTML = NEXT_SVG;
+  const filterIcons = { all: ALL_SVG, reading: PLAY_SVG, wishlist: WISH_SVG, done: CHECK_SVG, paused: PAUSE_SVG };
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    const ic = filterIcons[btn.dataset.filter];
+    if (ic) btn.innerHTML = ic;
+  });
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
@@ -1843,7 +2112,7 @@ function bindGlobalEvents() {
     btn.addEventListener('click', () => {
       homeFilter = btn.dataset.filter;
       syncFilterButtons();
-      renderHome();
+      renderSearch();
     });
   });
 
@@ -1851,7 +2120,7 @@ function bindGlobalEvents() {
   if (searchInput) {
     searchInput.addEventListener('input', e => {
       searchQuery = e.target.value.trim().toLowerCase();
-      renderHome();
+      renderSearch();
     });
     searchInput.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
@@ -1863,41 +2132,50 @@ function bindGlobalEvents() {
     });
   }
 
-  const sortBtn = document.getElementById('sortToggleBtn');
-  if (sortBtn) {
-    sortBtn.onclick = () => {
-      sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
-      syncSortButtons();
-      renderHome();
-    };
-  }
-
   const addBtn = document.getElementById('openAddBookBtn');
-  if (addBtn) {
-    addBtn.onclick = () => {
+  if (addBtn) addBtn.onclick = () => openBookModal(null, '');
+
+  const searchAddBtn = document.getElementById('searchAddBookBtn');
+  if (searchAddBtn) {
+    searchAddBtn.onclick = () => {
       const q = document.getElementById('bookSearchInput').value.trim();
       openBookModal(null, q);
     };
   }
 
-  document.querySelectorAll('.period-tab').forEach(btn => {
-    btn.onclick = () => {
-      statsPeriod = btn.dataset.period;
-      customPopoverOpen = false;
-      document.querySelectorAll('.period-tab').forEach(b => b.classList.toggle('active', b === btn));
-      renderStats();
+  const orderToggleBtn = document.getElementById('homeOrderToggleBtn');
+  if (orderToggleBtn) {
+    orderToggleBtn.onclick = () => {
+      homeOrderMode = !homeOrderMode;
+      renderHome();
     };
-  });
+  }
 
-  document.addEventListener('click', e => {
-    if (!customPopoverOpen) return;
-    if (e.target.closest('#allRangeSelect, #allCustomRangeBtn, #allCustomRangePopover')) return;
-    const sInput = document.getElementById('allCustomStartInput');
-    const eInput = document.getElementById('allCustomEndInput');
-    if (sInput) allCustomStart = sInput.value;
-    if (eInput) allCustomEnd = eInput.value;
-    customPopoverOpen = false;
-    renderAllStatsBody();
+  const hcToday = document.getElementById('homeCalTodayBtn');
+  if (hcToday) hcToday.onclick = () => { homeCalDate = new Date(); renderHome(); };
+  if (hcPrev) hcPrev.onclick = () => { homeCalDate.setMonth(homeCalDate.getMonth() - 1); renderHome(); };
+  if (hcNext) hcNext.onclick = () => { homeCalDate.setMonth(homeCalDate.getMonth() + 1); renderHome(); };
+
+  const searchSortSelect = document.getElementById('searchSortSelect');
+  if (searchSortSelect) {
+    searchSortSelect.onchange = e => { searchSortMode = e.target.value; renderSearch(); };
+  }
+
+  const cycleBtn = document.getElementById('searchViewCycleBtn');
+  if (cycleBtn) {
+    cycleBtn.addEventListener('click', () => {
+      const order = ['card', 'list', 'thumb'];
+      searchViewMode = order[(order.indexOf(searchViewMode) + 1) % order.length];
+      renderSearch();
+    });
+  }
+
+  document.querySelectorAll('[data-acc]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.acc;
+      accCollapsed[key] = !accCollapsed[key];
+      renderSearch();
+    });
   });
 
   document.getElementById('goalYearSelect').onchange = e => {
@@ -1960,24 +2238,6 @@ function bindGlobalEvents() {
       saveState(); renderAll(); toast('백업을 가져왔어요.');
     } catch (err) { toast('올바른 백업 파일이 아니에요.'); }
     e.target.value = '';
-  };
-  memoAddBtn.onclick = () => {
-    const palette = normalizePalette(state.barPalette);
-    memoPending.forEach(b => {
-      state.books.unshift({
-        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-        createdAt: b.startDate || b.endDate || todayStr(),
-        orderSeq: nextOrderSeq(),
-        isbn13: '', category: '', publishDate: '', paused: false,
-        barColor: palette[state.books.length % palette.length],
-        ...b
-      });
-    });
-    const n = memoPending.length;
-    saveState(); renderAll();
-    memoImportText.value = '';
-    resetMemoImport();
-    toast(`${n}권을 추가했어요.`);
   };
 
   document.getElementById('resetAllBtn').onclick = () => {
